@@ -2107,6 +2107,12 @@ try{const d=JSON.parse(localStorage.getItem(KEY)||'null');
   if(d&&Array.isArray(d.box)){save=Object.assign(save,d);while(save.box.length<NBOX*PER)save.box.push(null);}
   else{const o=JSON.parse(localStorage.getItem('qrSummoners')||'null');if(o&&Array.isArray(o.col)){o.col.slice(0,600).forEach((s,i)=>save.box[i]=s);save.room=o.col.slice(0,8);save.best=o.best||0;}}
 }catch(e){}
+(function saveClamp(){try{const N=(v,mx)=>{v=Number(v);return isFinite(v)&&v>0?Math.min(Math.floor(v),mx):0;};
+  ['dia','coin','qrt'].forEach(k=>{if(k in save)save[k]=N(save[k],k==='coin'?99999999:999999);});
+  if(save.scan&&'n' in save.scan)save.scan.n=N(save.scan.n,9999);
+  if(save.st){save.st.v=N(save.st.v,99);}
+  if(save.tHi&&save.tHi>Date.now()+400*86400000)save.tHi=Date.now();
+}catch(e){}})(); /* ありえない数値を直す（データは消さない） */
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}try{xfSched();}catch(e){}}
 /* ===== 引き継ぎコード＋4桁パスワード（Supabase RPC：qr_save_new / qr_save_put / qr_save_get） ===== */
 const XF={t:0,busy:false,last:0};
@@ -2802,7 +2808,7 @@ const SR_NERF=.92;function srNerf(L){for(const o of L)if(o&&!o._nf){o._nf=1;o.hp
 const ALLSP=()=>[...URLIST(),...srNerf(SRLIST())];
 /* URは最初は持っていない（QR読み取りで2%の確率で出現） */
 const UR_RATE=.02,SR_RATE=.05,SCAN_BASE=10;function scanMax(){return premOn()?20:SCAN_BASE;}
-function scDay(){const k=jstDate();if(!save.scan||save.scan.d!==k)save.scan={d:k,n:0};return save.scan;}
+function scDay(){const k=adDayKey();if(!save.scan||save.scan.d!==k)save.scan={d:k,n:0};return save.scan;}
 function scDLeft(){return Math.max(0,scanMax()-scDay().n);}
 function scLeft(){return scDLeft()+(save.qrt||0);}
 function scTake(){if(scDLeft()>0){scDay().n++;return 'd';}save.qrt=Math.max(0,(save.qrt||0)-1);return 't';}
@@ -4154,7 +4160,7 @@ function play(variant,id,P,onDone){const tier=tierOf(id);const cv=document.creat
 function frame(g,W,H,t,variant,id,P){V[variant].draw(g,W,H,t,id,tierOf(id),P);}
 return{play,frame,sound,V,tierOf};})();
 
-async function gachaPull(){if(!GACHA_OPEN)return;if(document.querySelector('.gOv,.gxCv')||G_BUSY)return;if(dias()<GACHA_D){sfx('miss');toast('ダイヤが足りません');setTimeout(openDiaShop,400);return;}const snap=JSON.stringify(save);save.dia=dias()-GACHA_D;hudAvatar();const id=gachaRoll(),dup=fxCnt(id)>0,col=FX_COL[id];fxAdd(id,1);persist();
+async function gachaPull(){if(!GACHA_OPEN)return;if(document.querySelector('.gOv,.gxCv')||G_BUSY)return;if(TOFF===null||Date.now()-TSYNC>30*60000){G_BUSY=1;const ok=await tSync();G_BUSY=0;if(!ok){sfx('miss');toast('ガチャは通信できる場所で引いてください');return;}}if(dias()<GACHA_D){sfx('miss');toast('ダイヤが足りません');setTimeout(openDiaShop,400);return;}const snap=JSON.stringify(save);save.dia=dias()-GACHA_D;hudAvatar();const id=gachaRoll(),dup=fxCnt(id)>0,col=FX_COL[id];fxAdd(id,1);persist();
   if(xfOn()){G_BUSY=1;const gb=document.querySelector('#modal .gGo b');if(gb)gb.textContent='通信中…';const ok=await xfSafe();G_BUSY=0;if(!ok&&xfOn()){save=JSON.parse(snap);persist();hudAvatar();sfx('miss');renderShop('gacha');toast('通信できないためガチャを引けませんでした。電波のよい所でもう一度試してね');return;}}
   /* 演出：魔法陣の召喚（GX） */
   const P={name:PFX.META[id].n,sub:dup?`所持数が ${fxCnt(id)} 個になった！`:'手に入れた！ BOXで装備できます',dup};
@@ -4241,15 +4247,23 @@ let adBusy=false;
    サーバーにつながらないときは端末の時計を使うが、時計を戻しても前に見た時刻より前には戻らない。 */
 let TOFF=null,TSYNC=0;
 function gNow(){const l=Date.now();if(TOFF!==null)return l+TOFF;const hi=(typeof save!=='undefined'&&save&&save.tHi)||0;return l<hi?hi:l;}
+function clkFix(st){ /* 端末の時計を進めていた場合、未来の日付の記録を今日に戻す */
+  if(!save.tHi||save.tHi<=st+10*60000)return;
+  const D=new Date(st+9*3600000),k=D.getUTCFullYear()+'-'+(D.getUTCMonth()+1)+'-'+D.getUTCDate(),fut=o=>o&&typeof o.d==='string'&&o.d!==k&&dKeyN(o.d)>dKeyN(k);
+  ['scan','adDay','qst','lb'].forEach(n=>{if(fut(save[n]))save[n].d=k;});
+  if(save.dayOK&&dKeyN(save.dayOK)>dKeyN(k))save.dayOK=k;
+  if(save.st){if(save.st.t>st)save.st.t=st;if(save.st.v>stMax())save.st.v=stMax();}
+  save.tHi=st;}
+function dKeyN(k){const a=String(k).split('-').map(Number);return (a[0]||0)*10000+(a[1]||0)*100+(a[2]||0);}
 function tMark(){try{const t=gNow();if(save&&t>(save.tHi||0))save.tHi=t;}catch(_){}}
 async function tSync(){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);const l0=Date.now();
     const r=await fetch(SB_URL+'/rest/v1/rpc/qr_now',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}',signal:ac.signal}).finally(()=>clearTimeout(tm));
     const l1=Date.now();let st=null;if(r.ok){const v=await r.json();st=Date.parse(v);}if(!st||isNaN(st)){const h=r.headers.get('date');if(h)st=Date.parse(h);}
-    if(st&&!isNaN(st)){TOFF=st-(l0+l1)/2;TSYNC=l1;if(save){save.tHi=gNow();persist();}return true;}}catch(_){}return false;}
+    if(st&&!isNaN(st)){TOFF=st-(l0+l1)/2;TSYNC=l1;if(save){try{clkFix(st);}catch(_){}save.tHi=gNow();adDayKey();persist();}return true;}}catch(_){}return false;}
 setTimeout(tSync,500);setInterval(()=>{tSync();},10*60000);setInterval(tMark,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-TSYNC>60000)tSync();});
 function jstDate(){const d=new Date(gNow()+9*3600000);return d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate();}
-function adDayKey(){return jstDate();}
+function adDayKey(){const k=jstDate();if(TOFF!==null){if(save&&save.dayOK!==k)save.dayOK=k;return k;}return (save&&save.dayOK)||k;} /* 日付の切り替えはサーバー時刻で確かめた時だけ */
 function adToday(k){if(!save.adDay||save.adDay.d!==adDayKey())save.adDay={d:adDayKey()};return !!save.adDay[k];}
 function adUse(k){adToday(k);save.adDay[k]=true;persist();}
 function showAd(){return new Promise(res=>{
@@ -4347,7 +4361,7 @@ function addItem(force){const r=Math.random(),rr=force!==undefined?force:r<.0025
   if(IRANGE[rr]){if(t==='crit')it.pcv=wPick(...IRANGE[rr].cv);else it.pv=wPick(...IRANGE[rr].v);}save.items.push(it);persist();return it;}
 /* --- サブメニュー --- */
 function toggleSub(id){const m=$('#'+id),on=!m.classList.contains('on');closeMenu();if(on){m.classList.add('on');const b=$(id==='monMenu'?'#monBtn':'#advBtn');if(b)b.classList.add('on');}sfx('tap');}
-function openVersus(){closeMenu();sfx('open');modal(pnl('対戦','',`<div class="vsel"><button class="mi" onclick="closeModal();startSolo()"><b>ひとりで対戦</b><small>野生のモンスターと連勝チャレンジ</small></button>${pvpOpen()?`<button class="mi" onclick="closeModal();startRank()"><b>ランクバトル</b><small>ランクが上がるほど強い相手と対戦・ポイントでランクアップ</small></button>${RK_ON?`<button class="mi" onclick="closeModal();openRanking()"><b>ランキング</b><small>今月のシーズンのTOP10と自分の順位</small></button>`:''}<button class="mi" onclick="closeModal();startOnline()"><b>フレンド対戦</b><small>部屋番号で友だちと対戦（ランクは変わりません）</small></button>`:`<button class="mi lockd" onclick="sfx('miss');toast('ひとりで対戦で1回勝つと解放されます')"><b>🔒 ランクバトル</b><small>ひとりで対戦で1回勝つと解放</small></button><button class="mi lockd" onclick="sfx('miss');toast('ひとりで対戦で1回勝つと解放されます')"><b>🔒 フレンド対戦</b><small>ひとりで対戦で1回勝つと解放</small></button>`}</div>`,`<button class="obtn" onclick="closeModal()">とじる</button>`));}
+function openVersus(){closeMenu();sfx('open');modal(pnl('対戦','',`<div class="vsel"><button class="mi" onclick="closeModal();startSolo()"><b>ひとりで対戦</b><small>野生のモンスターと連勝チャレンジ</small></button>${pvpOpen()?`<button class="mi" onclick="closeModal();startRank()"><b>ランクバトル</b><small>ランクが上がるほど強い相手と対戦・ポイントでランクアップ</small></button>${RK_ON?`<button class="mi" onclick="closeModal();openRanking()"><b>ランキング</b><small>今月のシーズンのTOP10と自分の順位</small></button>`:''}${FRIEND_OPEN?`<button class="mi" onclick="closeModal();startOnline()"><b>フレンド対戦</b><small>部屋番号で友だちと対戦（ランクは変わりません）</small></button>`:`<button class="mi lockd" onclick="sfx('miss');toast('フレンド対戦は準備中です')"><b>🔒 フレンド対戦</b><small>準備中・近日公開予定</small></button>`}`:`<button class="mi lockd" onclick="sfx('miss');toast('ひとりで対戦で1回勝つと解放されます')"><b>🔒 ランクバトル</b><small>ひとりで対戦で1回勝つと解放</small></button><button class="mi lockd" onclick="sfx('miss');toast('フレンド対戦は準備中です')"><b>🔒 フレンド対戦</b><small>準備中・近日公開予定</small></button>`}</div>`,`<button class="obtn" onclick="closeModal()">とじる</button>`));}
 function startAdv(){if(!owned()){closeMenu();toast('まずはQRスキャンでモンスターを召喚しよう');return;}if(stNow()<=0){closeMenu();toast(`スタミナがありません（あと${stLeft()}で回復・ショップでポーションも買えます）`);return;}BX.picks=[];openBox('adv');}
 
 /* ================= バトル ================= */
@@ -5147,11 +5161,12 @@ async function webGate(){if(isApp())return;
 setTimeout(()=>{setTimeout(webGate,0);},2500);
 function onBusy(){netClose();sfx('miss');modal(pnl('フレンド対戦','',`<div class="onw"><p>ただいま混み合っています。<br>時間をおいて、もう一度お試しください。</p><p class="stN">ひとりで対戦・ランクバトルは遊べます</p></div>`,`<button class="gbtn" onclick="closeModal()">とじる</button>`));}
 function pvpOpen(){return !!(save.soloWin||(save.best||0)>0);}
-async function startOnline(){if(!pvpOpen()){toast('ひとりで対戦で1回勝つと解放されます');return;}if(!owned()){closeMenu();toast('まずはQRスキャンでモンスターを召喚しよう');return;}if(await friendBusy()){onBusy();return;}BX.picks=[];openBox('online');}
+const FRIEND_OPEN=false; /* フレンド対戦：通報・ブロック機能ができるまで閉じる */
+async function startOnline(){if(!FRIEND_OPEN){sfx('miss');toast('フレンド対戦は準備中です');return;}if(!pvpOpen()){toast('ひとりで対戦で1回勝つと解放されます');return;}if(!owned()){closeMenu();toast('まずはQRスキャンでモンスターを召喚しよう');return;}if(await friendBusy()){onBusy();return;}BX.picks=[];openBox('online');}
 function teamPack(L){return L.map(s=>{const m=monStat(s),d=save.mon[s]||{};return{s,hp:m.hp,atk:m.atk,def:m.def,crit:m.crit,lv:d.lv||1,fz:d.fz||0};});}
 function teamUnpack(P){return P.map(p=>{let g;try{g=gen(p.s);}catch(e){g=gen('wild:'+p.s);}return Object.assign({},g,{hp:p.hp,atk:p.atk,def:p.def,crit:p.crit,lv:p.lv,fz:p.fz,key:p.s});});}
 function netClose(){if(!NET)return;try{NET.send&&NET.send({e:'bye'});}catch(e){}for(const c of[NET.ch,NET.lobby])if(c)try{SB.removeChannel(c);}catch(e){}clearInterval(NET.iv);clearInterval(NET.wd);clearTimeout(NET.to);NET=null;}
-function openOnline(){netClose();modal(pnl('フレンド対戦','チームの3体が決まりました',`<div class="vsel"><button class="mi" onclick="onHost()"><b>部屋を作る</b><small>4桁の部屋番号を友だちに教えて対戦</small></button><div class="onj"><input id="onCode" inputmode="numeric" maxlength="4" placeholder="部屋番号"><button class="gbtn" onclick="onJoin()">入る</button></div></div>`,`<button class="obtn" onclick="closeModal()">やめる</button>`));}
+function openOnline(){if(!FRIEND_OPEN){toast('フレンド対戦は準備中です');return;}netClose();modal(pnl('フレンド対戦','チームの3体が決まりました',`<div class="vsel"><button class="mi" onclick="onHost()"><b>部屋を作る</b><small>4桁の部屋番号を友だちに教えて対戦</small></button><div class="onj"><input id="onCode" inputmode="numeric" maxlength="4" placeholder="部屋番号"><button class="gbtn" onclick="onJoin()">入る</button></div></div>`,`<button class="obtn" onclick="closeModal()">やめる</button>`));}
 function onWait(t,sub){modal(pnl(t,'',`<div class="onw"><i class="spn"></i><p>${sub}</p></div>`,`<button class="obtn" onclick="netClose();openOnline()">キャンセル</button>`));}
 function chan(name){return SB.channel(name+'',{config:{broadcast:{self:false,ack:false}}});}
 function netSend(p){if(NET&&NET.ch)try{NET.ch.send({type:'broadcast',event:'m',payload:p});}catch(e){}}
@@ -5244,7 +5259,7 @@ setTimeout(()=>{try{giftFetch();}catch(e){}},6000);
 setTimeout(()=>{try{if(save.rkPend)rkLoseNow('前回のランクバトルは途中で終了したため負けになりました');}catch(e){}},3000);
 function quitBattle(force){{const o=document.getElementById('npOv');if(o)o.remove();}if(B&&B.rank&&save.rkPend&&!(force&&B.busy))rkLoseNow('ランクバトルから退出したため負けになりました');if(!force&&B&&B.busy)return;if(B&&B.net)netClose();try{if(B&&B.hand&&BT)BT.sc.remove(B.hand.o);if(BT&&BT.AG){BT.AG.position.y=0;BT.AG.rotation.x=BT.AG.rotation.z=0;}}catch(e){}B=null;closeMenu&&closeMenu();bgmPlay('room');$('#battle').classList.remove('on');$('#dmgs').innerHTML='';R.paused=false;setTimeout(fuseUnlockChk,1400);}
 </script>
-<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;font:600 10px sans-serif;color:rgba(255,255,255,.35);pointer-events:none">v11.64</div>
+<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;font:600 10px sans-serif;color:rgba(255,255,255,.35);pointer-events:none">v11.65</div>
 <div id="avJoy"><i></i></div><button id="doorBtn" onclick="openDoor()"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e2a8" stroke-width="1.6"><path d="M6 21V8a6 6 0 0 1 12 0v13M4 21h16"/><circle cx="15" cy="13.5" r=".9" fill="#f6e2a8"/></svg>ドアを開ける</button>
 </body>
 </html>
