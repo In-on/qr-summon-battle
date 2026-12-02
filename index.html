@@ -1569,6 +1569,11 @@ html,body{touch-action:none;-webkit-text-size-adjust:100%;overscroll-behavior:no
 .bkR span{display:flex;flex-direction:column}.bkR small{opacity:.6;font-size:calc(1.6*var(--vh))}
 .rpB{display:flex;flex-direction:column;gap:calc(.8*var(--vh));min-width:min(90%,calc(60*var(--vh)))}
 .rpB .mi{justify-content:center}
+
+/* 左の移動スティック：色を薄く・少し上・少し中央寄り */
+#avJoy{bottom:calc(15*var(--vh))!important;left:calc(max(calc(7*var(--vw)),env(safe-area-inset-left)) + calc(2*var(--vh)))!important;opacity:.55}
+#joy0{bottom:max(calc(12*var(--vh)),env(safe-area-inset-bottom))!important;left:max(calc(8*var(--vw)),env(safe-area-inset-left))!important;opacity:.55}
+#avJoy.on,#joy0.on{opacity:.85}
 </style>
 </head>
 <body>
@@ -5153,7 +5158,7 @@ function rkChoice(){modal(`<div class="rkCh"><button class="gbtn" onclick="close
 function end(w,fromNet){{const o=document.getElementById('npOv');if(o)o.remove();}if(B){B.peerAway=0;B.selfRe=0;B.npause=false;}if(B.net&&B.guest&&!fromNet)return;B.busy=true;let h;
   if(B.mode==='online'){if(B.net&&B.net.role==='host'&&!fromNet){hSnap(true);hEv({e:'end',w});}const sc=`<div class="sub" style="font-size:calc(3.4*var(--vh))"><span style="color:${TEAMC[0]}">${Math.floor(B.score[0])}%</span>　vs　<span style="color:${TEAMC[1]}">${Math.floor(B.score[1])}%</span></div>`;
     if(w===0){sfx('win');save.onWin=(save.onWin||0)+1;persist();}else sfx('lose');const f=B.f[B.act[w===1?1:0]];
-    modal(`<div class="res glass"${w===0?' style="--c:#ffd76a"':''}><div class="big${w===0?' gt':''}"${w===1?' style="color:#ff9fb0"':''}>${w<0?'DRAW':w===0?'VICTORY':'DEFEAT'}</div>${sc}<img src="${f.m.img}" alt=""><div class="sub">VS ${esc((B.net&&B.net.peer)||'あいて')}</div><div class="btns"><button class="gbtn" onclick="closeModal();quitBattle(true);openOnline()">もう一度フレンド対戦</button><button class="obtn" onclick="closeModal();quitBattle(true)">部屋にもどる</button></div>${LASTPEER&&LASTPEER.p?`<div class="pbW"><button class="pbB" id="pbBtn" onclick="peerBlock()">${isBlk(LASTPEER.p)?'ブロック済み':'この相手をブロック'}</button><button class="pbB" onclick="peerReport()">通報する</button></div>`:''}</div>`);return;}
+    ONRES=`<div class="res glass"${w===0?' style="--c:#ffd76a"':''}><div class="big${w===0?' gt':''}"${w===1?' style="color:#ff9fb0"':''}>${w<0?'DRAW':w===0?'VICTORY':'DEFEAT'}</div>${sc}<img src="${f.m.img}" alt=""><div class="sub">VS ${esc((B.net&&B.net.peer)||'あいて')}</div><div class="btns"><button class="gbtn" onclick="closeModal();quitBattle(true);openOnline()">もう一度フレンド対戦</button><button class="obtn" onclick="closeModal();quitBattle(true)">部屋にもどる</button></div>${LASTPEER&&LASTPEER.p?`<div class="pbW"><button class="pbB" id="pbBtn" onclick="peerBlock()">${isBlk(LASTPEER.p)?'ブロック済み':'この相手をブロック'}</button><button class="pbB" onclick="peerReport()">通報する</button></div>`:''}</div>`;modal(ONRES);return;}
   if(B.rank){const sc=`<div class="sub" style="font-size:calc(3.4*var(--vh))"><span style="color:${TEAMC[0]}">${Math.floor(B.score[0])}%</span>　vs　<span style="color:${TEAMC[1]}">${Math.floor(B.score[1])}%</span></div>`;sfx(w===0?'win':'lose');const f=B.f[B.act[w===1?1:0]];delete save.rkPend;const rkx=rkApply(w);setTimeout(rkAnim,50);
     modal(`<div class="res glass"${w===0?' style="--c:#ffd76a"':''}><div class="big${w===0?' gt':''}"${w===1?' style="color:#ff9fb0"':''}>${w<0?'DRAW':w===0?'VICTORY':'DEFEAT'}</div>${sc}<img src="${f.m.img}" alt="">${rkResHTML(rkx)}</div>`);return;}
   const sc=`<div class="sub" style="font-size:calc(3.4*var(--vh))"><span style="color:${TEAMC[0]}">${Math.floor(B.score[0])}%</span>　vs　<span style="color:${TEAMC[1]}">${Math.floor(B.score[1])}%</span></div>`;
@@ -5213,13 +5218,15 @@ function openBlocks(){try{closeMenu();}catch(_){}const L=blkL();const rows=L.len
 const BAN={L:[],t:0};{const c=netCache('qrBN');if(c&&Array.isArray(c.L)){BAN.L=c.L;BAN.t=c.t||0;}}
 async function banFetch(){if(Date.now()-BAN.t<30*60000)return BAN.L;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);const r=await fetch(SB_URL+'/rest/v1/qr_bans?select=pid&limit=1000',{headers:{apikey:SB_KEY},signal:ac.signal}).finally(()=>clearTimeout(tm));if(r.ok){const L=await r.json();if(Array.isArray(L)){BAN.L=L.map(x=>String(x.pid));BAN.t=Date.now();netCache('qrBN',{t:BAN.t,L:BAN.L});}}}catch(_){}return BAN.L;}
 /* ===== 通報（qr_reports 表に送るだけ。読み取りはできない） ===== */
-let LASTPEER=null;
+let LASTPEER=null,ONRES=null;
+/* 通報・ブロックの画面から、フレンド対戦の結果画面に戻る（結果画面がなければ閉じる） */
+function onResBack(){if(ONRES&&B&&B.mode==='online'){modal(ONRES);const b=document.getElementById('pbBtn');if(b&&LASTPEER&&isBlk(LASTPEER.p)){b.disabled=true;b.textContent='ブロック済み';}}else closeModal();}
 const RP_R=['不適切な名前','嫌がらせ・迷惑な行為','不正行為（チート）','その他'];
 function peerReport(){const P=LASTPEER;if(!P||!P.p){toast('通報できる相手がいません');return;}sfx('tap');
-  modal(pnl('プレイヤーを通報',esc(P.n)+'（ID '+esc(P.p)+'）',`<div class="rpB">${RP_R.map((r,i)=>`<button class="mi" onclick="rpSend(${i})"><b>${r}</b></button>`).join('')}<p class="stN">通報すると、この相手は自動的にブロックされます。運営が24時間以内に内容を確認し、規約違反があれば利用停止などの対応をします。<br>急ぎの場合：qrsummoner@gmail.com</p></div>`,`<button class="obtn" onclick="closeModal()">やめる</button>`));}
+  modal(pnl('プレイヤーを通報',esc(P.n)+'（ID '+esc(P.p)+'）',`<div class="rpB">${RP_R.map((r,i)=>`<button class="mi" onclick="rpSend(${i})"><b>${r}</b></button>`).join('')}<p class="stN">通報すると、この相手は自動的にブロックされます。運営が24時間以内に内容を確認し、規約違反があれば利用停止などの対応をします。<br>急ぎの場合：qrsummoner@gmail.com</p></div>`,`<button class="obtn" onclick="onResBack()">やめる</button>`));}
 async function rpSend(i){const P=LASTPEER;if(!P)return;const now=Date.now();save.rpT=(save.rpT||[]).filter(t=>now-t<86400000);if(save.rpT.length>=10){toast('通報の回数が多すぎます。時間をおいてください');return;}save.rpT.push(now);
   blkAdd(P.p,P.n);let ok=false;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);const r=await fetch(SB_URL+'/rest/v1/qr_reports',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({reporter:myPid(),target:P.p,target_name:String(P.n||'').slice(0,24),reason:RP_R[i]||'その他',room:String(P.room||'').slice(0,8)}),signal:ac.signal}).finally(()=>clearTimeout(tm));ok=r.ok;}catch(_){}
-  sfx(ok?'buff':'miss');modal(pnl(ok?'通報しました':'送信できませんでした','',`<div class="rpB"><p>${ok?'ご協力ありがとうございます。この相手はブロックしました。':'通信できませんでした。この相手はブロックしました。<br>通報は qrsummoner@gmail.com にも送れます（相手のID：'+esc(P.p)+'）'}</p></div>`,`<button class="gbtn" onclick="closeModal()">OK</button>`));}
+  sfx(ok?'buff':'miss');modal(pnl(ok?'通報しました':'送信できませんでした','',`<div class="rpB"><p>${ok?'ご協力ありがとうございます。この相手はブロックしました。':'通信できませんでした。この相手はブロックしました。<br>通報は qrsummoner@gmail.com にも送れます（相手のID：'+esc(P.p)+'）'}</p></div>`,`<button class="gbtn" onclick="onResBack()">OK</button>`));}
 function peerBlock(){const P=LASTPEER;if(!P||!P.p){toast('ブロックできる相手がいません');return;}blkAdd(P.p,P.n);sfx('tap');toast(safeName(P.n)+' をブロックしました（設定から解除できます）');const b=document.getElementById('pbBtn');if(b){b.disabled=true;b.textContent='ブロック済み';}}
 function peerOK(p){if(isBlk(p)){netSend({e:'bye'});netClose();toast('ブロック中・利用停止中の相手のため、対戦できません');setTimeout(openOnline,300);return false;}return true;}
 async function startOnline(){if(!FRIEND_OPEN){sfx('miss');toast('フレンド対戦は準備中です');return;}await banFetch();if(BAN.L.includes(myPid())){sfx('miss');toast('利用規約違反のため、フレンド対戦は利用できません');return;}if(!pvpOpen()){toast('ひとりで対戦で1回勝つと解放されます');return;}if(!owned()){closeMenu();toast('まずはQRスキャンでモンスターを召喚しよう');return;}if(await friendBusy()){onBusy();return;}BX.picks=[];openBox('online');}
@@ -5319,7 +5326,7 @@ setTimeout(()=>{try{giftFetch();}catch(e){}},6000);
 setTimeout(()=>{try{if(save.rkPend)rkLoseNow('前回のランクバトルは途中で終了したため負けになりました');}catch(e){}},3000);
 function quitBattle(force){{const o=document.getElementById('npOv');if(o)o.remove();}if(B&&B.rank&&save.rkPend&&!(force&&B.busy))rkLoseNow('ランクバトルから退出したため負けになりました');if(!force&&B&&B.busy)return;if(B&&B.net)netClose();try{if(B&&B.hand&&BT)BT.sc.remove(B.hand.o);if(BT&&BT.AG){BT.AG.position.y=0;BT.AG.rotation.x=BT.AG.rotation.z=0;}}catch(e){}B=null;closeMenu&&closeMenu();bgmPlay('room');$('#battle').classList.remove('on');$('#dmgs').innerHTML='';R.paused=false;setTimeout(fuseUnlockChk,1400);}
 </script>
-<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;font:600 10px sans-serif;color:rgba(255,255,255,.35);pointer-events:none">v11.70</div>
+<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;font:600 10px sans-serif;color:rgba(255,255,255,.35);pointer-events:none">v11.72</div>
 <div id="avJoy"><i></i></div><button id="doorBtn" onclick="openDoor()"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e2a8" stroke-width="1.6"><path d="M6 21V8a6 6 0 0 1 12 0v13M4 21h16"/><circle cx="15" cy="13.5" r=".9" fill="#f6e2a8"/></svg>ドアを開ける</button>
 </body>
 </html>
