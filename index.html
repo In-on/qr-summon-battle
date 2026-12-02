@@ -5036,7 +5036,7 @@ function bStep(rdt){if(B&&B.npause)rdt=1e-4;const bt=BT;let dt=rdt;if(B.hs>0){B.
   if(B.mode==='adv'){if(B.start<=0&&!B.busy)advCheck();}
   else if(B.start<=0&&!B.busy&&!B.guest){B.left-=dt;const inz=[0,0];for(const f of B.f)if(!f.dead&&!f.bench&&Math.hypot(f.x,f.z)<ZR)inz[f.team]++;
     const own=inz[0]&&inz[1]?2:inz[0]?0:inz[1]?1:-1;if(own!==B.own){B.own=own;if(own===0||own===1){if(B.mode!=='pvp')bMsg(own===0?'確保！':'うばわれた！',700,TEAMC[own]);}}
-    if(own===0||own===2)B.score[0]=Math.min(100,B.score[0]+dt);if(own===1||own===2)B.score[1]=Math.min(100,B.score[1]+dt);
+    /* 魔法陣を押さえている間、0.5秒ごとに1%（1秒で2%）増える */const SCR=2;if(own===0||own===2)B.score[0]=Math.min(100,B.score[0]+dt*SCR);if(own===1||own===2)B.score[1]=Math.min(100,B.score[1]+dt*SCR);
     if(Math.floor(B.left*4)!==Math.floor((B.left+dt)*4))zhud();
     if(B.score[0]>=100||B.score[1]>=100||B.left<=0){B.busy=true;zhud();const w=B.score[0]>B.score[1]?0:B.score[1]>B.score[0]?1:-1;bMsg(B.left<=0?'TIME UP!':'100%！',1700);sfx('buff');const myB=B;setTimeout(()=>{if(B===myB)end(w);},1800);}}
   {const z=bt.zone,c=B.own===0?TEAMC[0]:B.own===1?TEAMC[1]:B.own===2?(Math.sin(t*12)>0?TEAMC[0]:TEAMC[1]):'#ffe9b0';for(const m of[z.zm,z.zg,z.zc])m.material.color.lerp(new THREE.Color(c),.15);z.zl.color.copy(z.zm.material.color);z.zm.rotation.z+=dt*.25;z.zc.material.opacity=.25+Math.sin(t*3)*.08+(B.own>=0?.12:0);z.zl.intensity=1+Math.sin(t*3)*.3;
@@ -5319,7 +5319,7 @@ setTimeout(()=>{try{giftFetch();}catch(e){}},6000);
 setTimeout(()=>{try{if(save.rkPend)rkLoseNow('前回のランクバトルは途中で終了したため負けになりました');}catch(e){}},3000);
 function quitBattle(force){{const o=document.getElementById('npOv');if(o)o.remove();}if(B&&B.rank&&save.rkPend&&!(force&&B.busy))rkLoseNow('ランクバトルから退出したため負けになりました');if(!force&&B&&B.busy)return;if(B&&B.net)netClose();try{if(B&&B.hand&&BT)BT.sc.remove(B.hand.o);if(BT&&BT.AG){BT.AG.position.y=0;BT.AG.rotation.x=BT.AG.rotation.z=0;}}catch(e){}B=null;closeMenu&&closeMenu();bgmPlay('room');$('#battle').classList.remove('on');$('#dmgs').innerHTML='';R.paused=false;setTimeout(fuseUnlockChk,1400);}
 </script>
-<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;font:600 10px sans-serif;color:rgba(255,255,255,.35);pointer-events:none">v11.69</div>
+<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;font:600 10px sans-serif;color:rgba(255,255,255,.35);pointer-events:none">v11.70</div>
 <div id="avJoy"><i></i></div><button id="doorBtn" onclick="openDoor()"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e2a8" stroke-width="1.6"><path d="M6 21V8a6 6 0 0 1 12 0v13M4 21h16"/><circle cx="15" cy="13.5" r=".9" fill="#f6e2a8"/></svg>ドアを開ける</button>
 </body>
 </html>
