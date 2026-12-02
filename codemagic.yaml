@@ -14,7 +14,7 @@ workflows:
         bundle_identifier: com.qrsummon.battle   # Bundle ID（下の BUNDLE_ID と同じ値）
       vars:
         BUNDLE_ID: com.qrsummon.battle
-        APP_VERSION: 1.0.0                               # 審査に出すバージョン
+        APP_VERSION: 1.0.1                             # 審査に出すバージョン
         XCODE_PROJECT: ios/QRSummon.xcodeproj
         XCODE_SCHEME: QRSummon
         # AdMob の本番ID（アプリID と リワード広告ユニットID）。
