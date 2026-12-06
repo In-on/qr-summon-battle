@@ -17,20 +17,32 @@ const modalOn=()=>{const m=$q('#modal');return !!(m&&m.classList.contains('on'))
 /* ---------- 素材と道具 ---------- */
 const RAR=[{k:'銅',c:'#e09a62'},{k:'銀',c:'#dfe6f2'},{k:'金',c:'#ffd76a'},{k:'虹',c:'#ff9cf0'}];
 const MATS={
-  iron:{n:'黒鉄鉱',r:0,c:'#a8b2d4',d:'#2e3448',t:'隕石',s:'隕石の中にふくまれる、黒くてかたい鉄。家具の骨組みに使われる。'},
   copper:{n:'赤銅鉱',r:0,c:'#ffa070',d:'#7a2e14',t:'×印',s:'赤くかがやく銅の鉱石。あたたかい色の金具になる。'},
-  crys:{n:'紫水晶',r:1,c:'#d9adff',d:'#5a2aa0',t:'×印',s:'魔力をためこむ紫の結晶。ほのかに光っている。'},
-  silv:{n:'月銀鉱',r:1,c:'#eef4ff',d:'#6a7aa0',t:'隕石',s:'月の光をあびて育った銀。さわるとひんやり冷たい。'},
+  amber:{n:'琥珀',r:0,c:'#ffb040',d:'#8a4000',t:'×印',s:'大むかしの樹液が、長い時間をかけて石になったもの。'},
+  agate:{n:'縞瑪瑙',r:0,c:'#e8a070',d:'#7a2a10',t:'×印',s:'赤と白のしま模様が、年輪のように重なる石。'},
+  emer:{n:'翠緑石',r:1,c:'#50e090',d:'#0a5a30',t:'×印',s:'森の色をとじこめた、深い緑の結晶。'},
+  lapis:{n:'青金石',r:1,c:'#6a8aff',d:'#1a2a8a',t:'×印',s:'夜空のような青に、金のつぶが散らばる石。'},
   gold:{n:'砂金',r:2,c:'#ffd24a',d:'#9a5a08',t:'×印',s:'地面の奥でキラキラ光る、金のつぶ。'},
-  star:{n:'星のかけら',r:2,c:'#ffe58a',d:'#b07a20',t:'隕石',s:'空から落ちてきた星の一部。中で小さな光がまたたく。'},
-  pearl:{n:'月のしずく',r:3,c:'#c8f2ff',d:'#2a6aa8',t:'隕石（とてもまれ）',s:'月の涙がかたまったといわれる、すきとおった宝石。'},
-  rain:{n:'虹鉱石',r:3,c:'#ffb0e0',d:'#4a7ad8',t:'×印（とてもまれ）',s:'七色にかがやく伝説の鉱石。見つけた人には幸運がおとずれる。'}};
+  goldore:{n:'金鉱石',r:2,c:'#ffcf50',d:'#7a5010',t:'×印',s:'金がたっぷりふくまれた、ずっしり重い鉱石。'},
+  quartz:{n:'水晶',r:2,c:'#e8f0ff',d:'#7a8ab0',t:'×印',s:'どこまでもすきとおった、純粋な結晶。'},
+  pearl:{n:'月のしずく',r:3,c:'#c8f2ff',d:'#2a6aa8',t:'×印（とてもまれ）',s:'月の涙がかたまったといわれる、すきとおった宝石。'},
+  rain:{n:'虹鉱石',r:3,c:'#ffb0e0',d:'#4a7ad8',t:'×印（とてもまれ）',s:'七色にかがやく伝説の鉱石。見つけた人には幸運がおとずれる。'},
+  iron:{n:'黒鉄鉱',r:0,c:'#a8b2d4',d:'#2e3448',t:'隕石',s:'隕石の中にふくまれる、黒くてかたい鉄。'},
+  lava:{n:'溶岩石',r:0,c:'#ff7a30',d:'#3a1a10',t:'隕石',s:'落ちてきた熱で、ひび割れがまだ赤く光っている。'},
+  obsid:{n:'黒曜石',r:0,c:'#9a8ac0',d:'#0a0812',t:'隕石',s:'鏡のようにつややかな、黒いガラスの石。'},
+  sulfur:{n:'硫黄石',r:0,c:'#ffe840',d:'#6a5a00',t:'隕石',s:'岩の上に、黄色い結晶がにょきにょき育っている。'},
+  stard:{n:'星屑岩',r:0,c:'#8aa0ff',d:'#141a40',t:'隕石',s:'小さな星のつぶが、いくつもとじこめられた岩。'},
+  silv:{n:'月銀鉱',r:1,c:'#eef4ff',d:'#6a7aa0',t:'隕石',s:'月の光をあびて育った銀。さわるとひんやり冷たい。'},
+  celes:{n:'天青石',r:1,c:'#5ad0ff',d:'#0a5a80',t:'隕石',s:'空の色をうつした青い石。金色のすじが走る。'},
+  star:{n:'星のかけら',r:2,c:'#a8c0ff',d:'#203080',t:'隕石',s:'空から落ちてきた星の一部。中で小さな光がまたたく。'},
+  crys:{n:'紫水晶',r:3,c:'#d9adff',d:'#5a2aa0',t:'隕石（とてもまれ）',s:'魔力をためこむ紫の結晶。ほのかに光っている。'},
+  ruby:{n:'紅晶石',r:3,c:'#ff5a6a',d:'#7a0a1a',t:'隕石（とてもまれ）',s:'燃えるような赤い結晶。中に小さな炎が宿っている。'}};
 const rb=k=>{const q=RAR[MATS[k].r];return `<i class="trR" style="--c:${q.c}">${q.k}</i>`;};
 const MK=Object.keys(MATS);
 const TOOLS={sh:{n:'スコップ',d:'×印の地面を掘って、鉱石や砂金をさがす'},px:{n:'ツルハシ',d:'空から落ちてきた隕石をくだく'}};
 const ICON={};
 function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
-function icon(k){if(ICON[k])return ICON[k];const c=cv(96,96),g=c.getContext('2d'),m=MATS[k];g.translate(48,50);g.shadowColor=m.c;g.shadowBlur=12;
+function icon(k){if(window.ORE_IMG&&ORE_IMG[k])return ORE_IMG[k];if(ICON[k])return ICON[k];const c=cv(96,96),g=c.getContext('2d'),m=MATS[k];g.translate(48,50);g.shadowColor=m.c;g.shadowBlur=12;
   const grad=(a,b)=>{const q=g.createLinearGradient(-30,-34,30,34);q.addColorStop(0,'#fff');q.addColorStop(.28,a);q.addColorStop(1,b);return q;};
   const poly=(P,f)=>{g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=f;g.fill();};
   if(k==='iron'||k==='copper'){poly([[-30,8],[-20,-18],[2,-28],[26,-14],[32,10],[14,28],[-16,26]],grad(m.c,m.d));g.shadowBlur=0;poly([[-20,-18],[2,-28],[6,-6],[-12,0]],'rgba(255,255,255,.35)');poly([[6,-6],[26,-14],[32,10],[12,6]],'rgba(0,0,0,.28)');g.fillStyle='rgba(210,230,255,.95)';[[-6,10],[14,14],[-18,4]].forEach(p=>{g.beginPath();g.arc(p[0],p[1],3,0,7);g.fill();});}
@@ -54,7 +66,7 @@ function sv(){if(!save.tr||typeof save.tr!=='object')save.tr={};const t=save.tr;
   MK.forEach(k=>{const v=Math.floor(+t.m[k]||0);t.m[k]=isFinite(v)?Math.max(0,Math.min(9999,v)):0;});
   if(!t.got||typeof t.got!=='object')t.got={};MK.forEach(k=>{const v=Math.floor(+t.got[k]||0);t.got[k]=Math.max(isFinite(v)?v:0,t.m[k]);});
   t.tool=t.tool==='px'?'px':'sh';if(!Array.isArray(t.s))t.s=[];
-  if(!Array.isArray(save.furn))save.furn=[];save.furn=save.furn.filter(f=>f&&FURN[f.k]);return t;}
+  if(!Array.isArray(save.furn))save.furn=[];save.furn=save.furn.filter(f=>f&&FURN[f.k]);save.furn.forEach(f=>{if(f.o!==undefined&&!MATS[f.o])delete f.o;});return t;}
 
 /* ---------- 共通の部品 ---------- */
 const GT={};const gtex=c=>GT[c]||(GT[c]=radialTex(c));
@@ -170,10 +182,22 @@ const FURN={
       for(const z of[-.36,.42])mk(new THREE.SphereGeometry(.08,12,8),F.goldD,s*.5,.07,z,g);}
     const gm=mk(new THREE.OctahedronGeometry(.13,0),F.cry,0,2.62,-.33,g);gm.scale.y=1.5;g.add(glowS('#c89aff',1.2,.55,0,2.62,-.3));
     const em=mk(new THREE.OctahedronGeometry(.07,0),F.cryB,0,1.75,-.2,g);em.scale.set(1,1.4,.5);return g;}},
+  case:{n:'鉱石の展示ケース',d:'お気に入りの鉱石を飾れる、ガラスのショーケース',cost:{goldore:2,quartz:1,iron:3},r:.5,b(F,e){const g=new THREE.Group();
+    mk(rbox(.82,.62,.82,.05),F.wood,0,.31,0,g);mk(new THREE.BoxGeometry(.88,.05,.88),F.gold,0,.64,0,g);mk(new THREE.BoxGeometry(.88,.05,.88),F.gold,0,.03,0,g);
+    for(const[x,z] of[[-.38,-.38],[.38,-.38],[-.38,.38],[.38,.38]])mk(new THREE.BoxGeometry(.045,.86,.045),F.gold,x,1.09,z,g);
+    mk(new THREE.BoxGeometry(.86,.045,.86),F.gold,0,1.53,0,g);const cap=mk(new THREE.ConeGeometry(.12,.14,4),F.gold,0,1.62,0,g);cap.rotation.y=PI/4;mk(new THREE.SphereGeometry(.045,10,8),F.cry,0,1.72,0,g);
+    const gl=new THREE.Mesh(new THREE.BoxGeometry(.76,.84,.76),new THREE.MeshPhysicalMaterial({color:0xdfefff,roughness:.02,metalness:0,transparent:true,opacity:.16,clearcoat:1,depthWrite:false,side:THREE.DoubleSide}));gl.position.y=1.09;gl.castShadow=false;g.add(gl);
+    mk(new THREE.CylinderGeometry(.22,.26,.08,20),F.vel,0,.71,0,g);mk(new THREE.TorusGeometry(.24,.015,6,24),F.gold,0,.71,0,g,{rx:PI/2});
+    const k=e&&MATS[e.o]?e.o:(e?null:'rain');const L=new THREE.PointLight(k?new THREE.Color(MATS[k].c):0xfff0d0,k?.7:.3,2.2,2);L.position.set(0,1.4,0);g.add(L);
+    let sp=null,gw=null;if(k){sp=new THREE.Sprite(new THREE.SpriteMaterial({map:oreTex(k),transparent:true,depthWrite:false}));sp.scale.set(.6,.6,1);sp.position.y=1.06;sp.renderOrder=2;g.add(sp);gw=glowS(MATS[k].c,.9,.45,0,1.03,0);g.add(gw);}
+    g.userData.tick=t=>{if(sp){sp.position.y=1.06+Math.sin(t*1.6)*.03;gw.material.opacity=.35+Math.sin(t*2.2)*.12;}};return g;}},
 };
 const FK=Object.keys(FURN);
+const OTX={};function oreTex(k){if(OTX[k])return OTX[k];const t=new THREE.TextureLoader().load(icon(k));t.encoding=THREE.sRGBEncoding;return OTX[k]=t;}
 const FMAX=15;
-function buildF(k){const o=FURN[k].b(FMat());o.userData.k=k;return o;}
+const FREE=true;// 家具はすべて無料で交換できる
+const costOf=F=>FREE?{}:F.cost;
+function buildF(k,e){const o=FURN[k].b(FMat(),e);o.userData.k=k;return o;}
 const THUMB={};
 function thumbs(rd){const need=FK.filter(k=>!THUMB[k]);if(!need.length||!rd)return;const S=160;
   try{const rt=new THREE.WebGLRenderTarget(S,S);rt.texture.encoding=THREE.sRGBEncoding;const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff0e0,0x403050,.8));const dl=new THREE.DirectionalLight(0xffffff,1.0);dl.position.set(2,4,3);sc.add(dl);
@@ -357,8 +381,10 @@ function dropVis(sl){if(!sl.g)return;const g=sl.g;sl.g=null;g.traverse(m=>{if(m.
 function slots(){const t=sv();t.s=t.s.filter(s=>s&&SLOT[s.ty]&&CAND[s.ty][s.c]);for(const ty in SLOT){let L=t.s.filter(s=>s.ty===ty);if(L.length>SLOT[ty].n){const ex=L.slice(SLOT[ty].n);t.s=t.s.filter(s=>!ex.includes(s));}while(t.s.filter(s=>s.ty===ty).length<SLOT[ty].n)t.s.push({ty,c:freeC(ty,t.s,-1),at:0});}return t.s;}
 function freeC(ty,list,not){const used=list.filter(s=>s.ty===ty).map(s=>s.c),o=[];for(let i=0;i<CAND[ty].length;i++)if(!used.includes(i)&&i!==not)o.push(i);return o.length?o[(Math.random()*o.length)|0]:0;}
 // 1回でとれるのは1種類・1〜2個。×印（地面）と隕石で、とれる鉱石が違う
-const DROP={x:[['copper',55],['crys',28],['gold',13],['rain',4]],m:[['iron',55],['silv',28],['star',13],['pearl',4]]};
-function drops(ty){const L=DROP[ty];let r=Math.random()*100,k=L[0][0];for(const[q,w] of L){if(r<w){k=q;break;}r-=w;}return{[k]:MATS[k].r>=2?1:ri(1,2)};}
+const TIER=[60,27,12.75,.25];// 銅・銀・金・虹（％）
+const DROP={x:MK.filter(k=>MATS[k].t.startsWith('×')),m:MK.filter(k=>MATS[k].t.startsWith('隕'))};
+function drops(ty){let r=Math.random()*100,tr=0;for(let i=0;i<4;i++){if(r<TIER[i]){tr=i;break;}r-=TIER[i];}
+  const L=DROP[ty].filter(k=>MATS[k].r===tr),k=L[(Math.random()*L.length)|0];return{[k]:tr>=2?1:ri(1,2)};}
 
 /* ---------- 演出 ---------- */
 function burst(x,y,z,col,n,sp,up){for(let i=0;i<n;i++){let p=TR.parts.find(q=>!q.live);if(!p){if(TR.parts.length>90)return;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:gtex('rgba(255,255,255,1)'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));TR.sc.add(s);p={s};TR.parts.push(p);}
@@ -401,11 +427,12 @@ const CSS=`#trv{background:#07060b!important;backdrop-filter:none!important;-web
 #decoBar{position:absolute;left:50%;bottom:calc(4*var(--vh));transform:translateX(-50%);z-index:26;display:none;gap:calc(1.2*var(--vh));align-items:center;padding:calc(1*var(--vh)) calc(1.6*var(--vh));border-radius:99px;border:1.5px solid #e2b660;background:linear-gradient(180deg,rgba(50,30,72,.94),rgba(20,12,30,.94));box-shadow:0 0 20px rgba(0,0,0,.5)}
 #decoBar.on{display:flex}#decoBar span{color:#f6e2a8;font:700 calc(2.2*var(--vh)) 'Zen Kaku Gothic New',sans-serif;white-space:nowrap;padding:0 .4em}#decoBar span.ng{color:#ff9a9a}
 body.trOn #wkBan{display:none!important}
+.frFree{color:#7af0b0!important;font-weight:800}
 .trOre{position:absolute;top:calc(2.2*var(--vh));left:calc(max(calc(3*var(--vw)),env(safe-area-inset-left)));display:flex;align-items:center;gap:calc(.8*var(--vh));padding:calc(.6*var(--vh)) calc(2.4*var(--vh)) calc(.6*var(--vh)) calc(.8*var(--vh));border-radius:99px;border:1.5px solid #e2b660;background:linear-gradient(180deg,rgba(70,40,100,.94),rgba(24,14,34,.94));color:#f6e2a8;font:700 calc(2.7*var(--vh)) 'Shippori Mincho B1',serif;box-shadow:0 0 14px rgba(180,120,255,.45)}
 .trOre img{width:calc(5.2*var(--vh));height:calc(5.2*var(--vh))}.trOre.up{animation:trPop .6s}
 .trR{display:inline-flex;align-items:center;justify-content:center;font-style:normal;min-width:1.6em;height:1.6em;padding:0 .25em;border-radius:.4em;font:800 calc(2.5*var(--vh)) 'Zen Kaku Gothic New',sans-serif;color:#1a0e24;background:var(--c);box-shadow:0 0 6px var(--c);vertical-align:middle}
 .orT{display:flex;gap:calc(1*var(--vh));justify-content:center;margin-bottom:calc(1.2*var(--vh))}.orT button{padding:calc(.8*var(--vh)) calc(2.6*var(--vh));border-radius:99px;border:1.5px solid rgba(226,182,96,.45);background:rgba(24,14,34,.6);color:#cbb8e0;font:700 calc(2.2*var(--vh)) 'Zen Kaku Gothic New',sans-serif}.orT button.on{color:#1a0e24;background:linear-gradient(180deg,#fff0c0,#e2b660);border-color:#ffe08a}
-.orG{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(1*var(--vh));max-height:calc(40*var(--vh));overflow-y:auto;padding:2px}
+.orG{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(1*var(--vh));max-height:calc(40*var(--vh));overflow-y:auto;padding:2px}
 .orC{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(.3*var(--vh));padding:calc(1*var(--vh)) calc(.6*var(--vh));border-radius:calc(1.4*var(--vh));border:1.5px solid color-mix(in srgb,var(--c,#888) 70%,transparent);background:radial-gradient(circle at 50% 35%,rgba(90,60,130,.6),rgba(20,12,30,.75));color:#f6e2a8;font:700 calc(2.5*var(--vh)) 'Zen Kaku Gothic New',sans-serif}
 .orC img{width:calc(8.5*var(--vh));height:calc(8.5*var(--vh))}.orC .trR{position:absolute;top:calc(.6*var(--vh));right:calc(.6*var(--vh))}.orC em{font-style:normal;color:#fff;font-size:calc(2.2*var(--vh))}.orC .no{position:absolute;top:calc(.6*var(--vh));left:calc(.8*var(--vh));font-size:calc(2*var(--vh));color:#cbb8e0}
 .orC.on{box-shadow:0 0 14px var(--c);border-color:var(--c)}.orC.un{border-color:rgba(255,255,255,.15);color:#6a5a7a}.orC .q{font-size:calc(6*var(--vh));line-height:calc(8.5*var(--vh));color:#4a3a5a}
@@ -576,11 +603,11 @@ function collect(p){const t=sv(),d=drops(p.ty),x=p.g.position.x,z=p.g.position.z
 /* ---------- 家具交換所 ---------- */
 function shop(){if(!TR.on)return;sfx('open');thumbs(TR.rd);renderShop();}
 function renderShop(){const t=sv();const own=k=>save.furn.filter(f=>f.k===k).length;
-  const L=FK.map(k=>{const F=FURN[k],ok=Object.keys(F.cost).every(m=>t.m[m]>=F.cost[m]),n=own(k);
-    return `<div class="frI">${thumbHTML(k)}<div class="tx"><b>${F.n}</b>${n?`<small class="frOwn">持っている：${n}</small>`:''}<small>${F.d}</small><div class="frC">${Object.keys(F.cost).map(m=>chip(m,t.m[m],F.cost[m])).join('')}</div></div><div class="frB"><button class="gbtn" ${ok?'':'disabled'} onclick="TRS.buy('${k}')">交換</button></div></div>`;}).join('');
-  modal(pnl('家具交換所','集めた素材と、すてきな家具を交換できます',`<div class="frMat">${MK.map(k=>`<span class="trChip"><img src="${icon(k)}" alt="">${t.m[k]}</span>`).join('')}</div><div class="frL">${L}</div>`,`<button class="obtn" onclick="closeModal()">とじる</button>`));}
-function buy(k){const t=sv(),F=FURN[k];if(!F)return;if(!Object.keys(F.cost).every(m=>t.m[m]>=F.cost[m])){sfx('miss');msg('素材が足りません');return;}
-  for(const m in F.cost)t.m[m]-=F.cost[m];save.furn.push({k,on:0});persist();sfx('win');matsHUD();
+  const L=FK.map(k=>{const F=FURN[k],C=costOf(F),ok=Object.keys(C).every(m=>t.m[m]>=C[m]),n=own(k);
+    return `<div class="frI">${thumbHTML(k)}<div class="tx"><b>${F.n}</b>${n?`<small class="frOwn">持っている：${n}</small>`:''}<small>${F.d}</small><div class="frC">${Object.keys(C).length?Object.keys(C).map(m=>chip(m,t.m[m],C[m])).join(''):'<span class="frFree">無料</span>'}</div></div><div class="frB"><button class="gbtn" ${ok?'':'disabled'} onclick="TRS.buy('${k}')">交換</button></div></div>`;}).join('');
+  modal(pnl('家具交換所',FREE?'いまは、すべての家具を無料で交換できます':'集めた素材と、すてきな家具を交換できます',`${FREE?'':`<div class="frMat">${MK.map(k=>`<span class="trChip"><img src="${icon(k)}" alt="">${t.m[k]}</span>`).join('')}</div>`}<div class="frL">${L}</div>`,`<button class="obtn" onclick="closeModal()">とじる</button>`));}
+function buy(k){const t=sv(),F=FURN[k];if(!F)return;const C=costOf(F);if(!Object.keys(C).every(m=>t.m[m]>=C[m])){sfx('miss');msg('素材が足りません');return;}
+  for(const m in C)t.m[m]-=C[m];save.furn.push({k,on:0});persist();sfx('win');matsHUD();
   const sc=$q('#modal .frL')?$q('#modal .frL').scrollTop:0;renderShop();const l=$q('#modal .frL');if(l)l.scrollTop=sc;msg(`${F.n}を手に入れた！`,THUMB[k]);matsHUD();setTimeout(()=>msg('スマホの「もようがえ」で部屋に置けます'),700);}
 
 /* ---------- 毎フレーム ---------- */
@@ -633,7 +660,7 @@ function roomOK(){return typeof R!=='undefined'&&R.ready&&R.sc;}
 function roomSync(){if(!roomOK())return;sv();if(!RM.g){RM.g=new THREE.Group();R.sc.add(RM.g);roomTick();}
   for(const o of RM.objs){RM.g.remove(o);o.traverse(m=>{if(m.geometry)m.geometry.dispose();});}RM.objs=[];
   for(const c of RM.cir){const i=FURN_CIR.indexOf(c);if(i>=0)FURN_CIR.splice(i,1);}RM.cir=[];
-  for(const f of save.furn){if(!f.on||f===(RM.car&&RM.car.e))continue;const o=buildF(f.k);o.position.set(+f.x||0,0,+f.z||0);o.rotation.y=+f.r||0;o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});RM.g.add(o);RM.objs.push(o);
+  for(const f of save.furn){if(!f.on||f===(RM.car&&RM.car.e))continue;const o=buildF(f.k,f);o.position.set(+f.x||0,0,+f.z||0);o.rotation.y=+f.r||0;o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});RM.g.add(o);RM.objs.push(o);
     const c=[+f.x||0,+f.z||0,FURN[f.k].r];FURN_CIR.push(c);RM.cir.push(c);}
   try{R.rd.shadowMap.needsUpdate=true;}catch(e){}}
 function roomTick(){requestAnimationFrame(roomTick);if(!roomOK()||R.paused)return;const t=performance.now()/1000;for(const o of RM.objs)if(o.userData.tick)o.userData.tick(t);if(RM.car){carryStep(t);}}
@@ -643,14 +670,21 @@ function validAt(x,z,r,self){if(Math.abs(x)>9.55-r||Math.abs(z)>9.55-r)return fa
 function deco(){if(!roomOK()){toast('部屋の準備中です');return;}try{closeMenu();}catch(e){}css();sv();if(RM.car)return;sfx('open');thumbs(R.rd);renderDeco();}
 function renderDeco(){const kinds=FK.filter(k=>save.furn.some(f=>f.k===k)),placed=save.furn.filter(f=>f.on).length;
   const body=kinds.length?`<div class="psub" style="margin-bottom:calc(1*var(--vh))">部屋に置いている家具：${placed}/${FMAX}</div><div class="frL">${kinds.map(k=>{const all=save.furn.filter(f=>f.k===k),on=all.filter(f=>f.on).length;
-      return `<div class="frI">${thumbHTML(k)}<div class="tx"><b>${FURN[k].n}</b><small>${FURN[k].d}</small><small class="frOwn">部屋に ${on} ／ 持っている ${all.length}</small></div><div class="frB">${on<all.length?`<button class="gbtn" ${placed>=FMAX?'disabled':''} onclick="TRS.place('${k}')">置く</button>`:''}${on?`<button class="obtn" onclick="TRS.move('${k}')">動かす</button><button class="obtn" onclick="TRS.store('${k}')">しまう</button>`:''}</div></div>`;}).join('')}</div>`
+      return `<div class="frI">${thumbHTML(k)}<div class="tx"><b>${FURN[k].n}</b><small>${FURN[k].d}</small><small class="frOwn">部屋に ${on} ／ 持っている ${all.length}</small></div><div class="frB">${on<all.length?`<button class="gbtn" ${placed>=FMAX?'disabled':''} onclick="TRS.place('${k}')">置く</button>`:''}${on?`<button class="obtn" onclick="TRS.move('${k}')">動かす</button><button class="obtn" onclick="TRS.store('${k}')">しまう</button>`:''}${k==='case'&&on?`<button class="gbtn" onclick="TRS.showcase()">飾る</button>`:''}</div></div>`;}).join('')}</div>`
     :`<div class="ms" style="line-height:1.9">まだ家具を持っていません。<br>ドアの「<b class="gt">宝探し</b>」で素材を集めて、<br><b class="gt">家具交換所</b>で家具と交換しよう！</div>`;
   modal(pnl('もようがえ','',body,`<button class="obtn" onclick="closeModal()">とじる</button>${kinds.length?'':'<button class="gbtn" onclick="closeModal();openTreasure()">宝探しへ</button>'}`));}
+function showcase(i){const cs=save.furn.filter(f=>f.k==='case'&&f.on);if(!cs.length)return;sfx('tap');const t=sv();
+  if(i===undefined&&cs.length===1)i=0;
+  if(i===undefined){modal(pnl('どのケースに飾る？','',`<div class="frL">${cs.map((f,j)=>`<div class="frI"><img class="th" src="${f.o?icon(f.o):THUMB.case||''}" alt=""><div class="tx"><b>展示ケース ${j+1}</b><small>${f.o?MATS[f.o].n+'を飾っています':'まだ何も飾っていません'}</small></div><div class="frB"><button class="gbtn" onclick="TRS.showcase(${j})">選ぶ</button></div></div>`).join('')}</div>`,`<button class="obtn" onclick="TRS.deco()">もどる</button>`));return;}
+  const f=cs[i];if(!f)return;const L=MK.filter(k=>t.got[k]>0);
+  modal(pnl('飾る鉱石を選ぶ',cs.length>1?`展示ケース ${i+1}`:'見つけたことのある鉱石を飾れます（鉱石はへりません）',L.length?`<div class="orG">${L.map(k=>`<button class="orC${f.o===k?' on':''}" style="--c:${RAR[MATS[k].r].c}" onclick="TRS.setCase(${i},'${k}')">${rb(k)}<img src="${icon(k)}" alt=""><span>${MATS[k].n}</span></button>`).join('')}</div>`:'<div class="ms">まだ鉱石を見つけていません。<br>宝探しで鉱石を集めよう！</div>',
+    `${f.o?`<button class="obtn" onclick="TRS.setCase(${i},'')">外す</button>`:''}<button class="obtn" onclick="TRS.deco()">もどる</button>`));}
+function setCase(i,k){const f=save.furn.filter(f=>f.k==='case'&&f.on)[i];if(!f)return;if(k&&MATS[k])f.o=k;else delete f.o;persist();roomSync();closeModal();sfx(k?'buff':'tap');msg(k?`${MATS[k].n}を飾った！`:'展示ケースを空にした',k?icon(k):undefined);}
 function nearestPlaced(k){let b=null,bd=1e9;for(const f of save.furn){if(f.k!==k||!f.on)continue;const d=Math.hypot((f.x||0)-AV.x,(f.z||0)-AV.z);if(d<bd){bd=d;b=f;}}return b;}
 function place(k){if(save.furn.filter(f=>f.on).length>=FMAX){msg(`部屋に置けるのは${FMAX}個までです`);return;}const e=save.furn.find(f=>f.k===k&&!f.on);if(!e)return;closeModal();startCarry(e,null);}
 function move(k){const e=nearestPlaced(k);if(!e)return;closeModal();startCarry(e,{x:e.x,z:e.z,r:e.r});}
 function store(k){const e=nearestPlaced(k);if(!e)return;e.on=0;delete e.x;delete e.z;delete e.r;persist();roomSync();sfx('swap');renderDeco();msg(`${FURN[k].n}をしまった`);}
-function startCarry(e,orig){const o=buildF(e.k);o.traverse(m=>{if(m.isMesh)m.castShadow=true;});R.sc.add(o);const rg=new THREE.Mesh(new THREE.RingGeometry(FURN[e.k].r,FURN[e.k].r+.08,48),new THREE.MeshBasicMaterial({color:0x7aff9a,transparent:true,opacity:.8,depthWrite:false}));rg.rotation.x=-PI/2;rg.position.y=.03;o.add(rg);
+function startCarry(e,orig){const o=buildF(e.k,e);o.traverse(m=>{if(m.isMesh)m.castShadow=true;});R.sc.add(o);const rg=new THREE.Mesh(new THREE.RingGeometry(FURN[e.k].r,FURN[e.k].r+.08,48),new THREE.MeshBasicMaterial({color:0x7aff9a,transparent:true,opacity:.8,depthWrite:false}));rg.rotation.x=-PI/2;rg.position.y=.03;o.add(rg);
   RM.car={e,o,rg,orig,rot:orig?orig.r||0:Math.round(((AV.ang+PI)%(PI*2))/(PI/4))*(PI/4),ok:false};roomSync();bar();sfx('tap');}
 function carryStep(t){const c=RM.car,r=FURN[c.e.k].r,d=1.0+r;const x=AV.x+Math.sin(AV.ang)*d,z=AV.z+Math.cos(AV.ang)*d;c.x=x;c.z=z;c.o.position.set(x,.04+Math.sin(t*4)*.03,z);c.o.rotation.y=c.rot;c.ok=validAt(x,z,r,null);c.rg.material.color.set(c.ok?0x7aff9a:0xff6a6a);c.rg.material.opacity=.55+Math.sin(t*6)*.25;
   const s=$q('#decoBar span');if(s){const tx=c.ok?'歩いて場所を決めよう':'ここには置けません';if(s.textContent!==tx){s.textContent=tx;s.classList.toggle('ng',!c.ok);}}if(c.o.userData.tick)c.o.userData.tick(t);}
@@ -662,5 +696,5 @@ function cancel(){const c=RM.car;if(!c)return;if(c.orig){Object.assign(c.e,c.ori
 function endCarry(){const c=RM.car;RM.car=null;if(c){R.sc.remove(c.o);c.o.traverse(m=>{if(m.geometry)m.geometry.dispose();});}const b=$q('#decoBar');if(b)b.classList.remove('on');roomSync();}
 addEventListener('keydown',e=>{if(!RM.car||modalOn())return;const k=e.key.toLowerCase();if(k==='r'){rot();}else if(k==='enter'){drop();}else if(k==='escape'){cancel();}});
 
-window.TRS={open,close,equip,setTool,buy,shop,ores,deco,place,move,store,rot,drop,cancel,roomSync,_:{TR,RM,CAND,FURN,sv,slots,thumbs,THUMB,OBST,TREES}};
+window.TRS={open,close,equip,setTool,buy,shop,ores,deco,showcase,setCase,place,move,store,rot,drop,cancel,roomSync,_:{TR,RM,CAND,FURN,sv,slots,thumbs,THUMB,OBST,TREES}};
 })();
