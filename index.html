@@ -3283,14 +3283,14 @@ function avStep2(dt){
 /* ---- 座る（ソファ・椅子） ROOM_ACTS.b＝最初の家具、.t＝交換した家具。{x,z,y,ang,sx,sz,d,lab,fn} ---- */
 const ROOM_ACTS={b:[],t:[]};
 function avBones(){const o=AV.obj&&AV.obj.children[0];if(!o)return{};if(AV.Bo!==o){AV.B={};o.traverse(n=>{if(n.isBone)AV.B[n.name.replace(/^mixamorig[:_]?/,'')]=n;});AV.Bo=o;}return AV.B;}
-function avSit(a){if(!AV.obj||!a)return;const B=avBones();AV.fq=[];for(const S of['Left','Right'])for(const n of['ForeArm','Hand']){const b=B[S+n];if(b)AV.fq.push([b,b.quaternion.clone()]);}
+function avSit(a){if(!AV.obj||!a)return;const B=avBones();AV.fq=[];for(const S of['Left','Right'])for(const n of['UpLeg','Leg','ForeArm','Hand']){const b=B[S+n];if(b)AV.fq.push([b,b.quaternion.clone()]);}
   AV.sit=a;AV.x=a.x;AV.z=a.z;AV.ang=a.ang;AV.joy=null;try{sfx('tap');}catch(e){}}
 function avStand(){const a=AV.sit;if(!a)return;AV.sit=null;if(AV.fq)for(const[b,q] of AV.fq)b.quaternion.copy(q);AV.fq=null;AV.x=a.sx;AV.z=a.sz;if(AV.obj)AV.obj.position.y=0;}
 function avSitPose(){const a=AV.sit,w=AV.obj,B=avBones();if(!B.LeftUpLeg)return;const V=THREE.Vector3,Q=THREE.Quaternion;
   const fw=new V(Math.sin(a.ang),0,Math.cos(a.ang)),rt=new V(Math.cos(a.ang),0,-Math.sin(a.ang));
   w.position.set(a.x-fw.x*.12,0,a.z-fw.z*.12);w.rotation.y=a.ang;w.updateMatrixWorld(true);const hy=B.LeftUpLeg.getWorldPosition(new V()).y;
   const aim=(b,c,t)=>{if(!b||!c||!b.parent)return;w.updateMatrixWorld(true);const pb=b.getWorldPosition(new V()),pc=c.getWorldPosition(new V());const r=new Q().setFromUnitVectors(pc.sub(pb).normalize(),t.clone().normalize());const bw=b.getWorldQuaternion(new Q()),pw=b.parent.getWorldQuaternion(new Q());b.quaternion.copy(pw.invert().multiply(r.multiply(bw)));};
-  for(const[S,sd] of[['Left',1],['Right',-1]]){aim(B[S+'UpLeg'],B[S+'Leg'],fw.clone().addScaledVector(rt,sd*.1).add(new V(0,.06,0)));aim(B[S+'Leg'],B[S+'Foot'],new V(0,-1,0).addScaledVector(fw,.1));
+  for(const[S,sd] of[['Left',1],['Right',-1]]){aim(B[S+'UpLeg'],B[S+'Leg'],fw.clone().addScaledVector(rt,sd*.1).add(new V(0,.06,0)));aim(B[S+'Leg'],B[S+'Foot'],fw.clone().addScaledVector(rt,sd*.1).add(new V(0,-.12,0)));
     aim(B[S+'ForeArm'],B[S+'Hand'],fw.clone().addScaledVector(rt,-sd*.25).add(new V(0,-.45,0)));}
   w.position.y=a.y+.1-hy;}
 function roomActs(){return ROOM_ACTS.b.concat(ROOM_ACTS.t);}
@@ -3452,7 +3452,7 @@ setInterval(()=>{try{wkBan();}catch(_){}},1000);
 function openDoor(){sfx('open');modal(pnl('どこへ行く？','',`<div class="vsel"><button class="mi" style="position:relative" onclick="closeModal();openStages()"><b>冒険</b><small>ステージを選んでボスに挑む</small>${wkLeft()?`<span class="wkSide">${wkX('calc(6*var(--vh))')}</span>`:''}</button><button class="mi" onclick="closeModal();openTreasure()"><b>宝探し</b><small>素材を集めて、家具と交換しよう</small></button><button class="mi" onclick="closeModal();openVersus()"><b>対戦</b><small>ひとりで／ランクバトル／フレンド</small></button></div>`,`<button class="obtn" onclick="closeModal()">とじる</button>`));}
 /* ---- 宝探し・もようがえ（treasure.js は必要なときだけ読み込む） ---- */
 let TRS_L=null;
-function trLoad(cb){if(window.TRS)return cb(window.TRS);if(!TRS_L)TRS_L=new Promise((ok,ng)=>{const ld=(u,f)=>{const s=document.createElement('script');s.src=u;s.onload=f;s.onerror=ng;document.head.appendChild(s);};ld('ores.js?v=11.78',()=>ld('treasure.js?v=11.78',()=>window.TRS?ok(window.TRS):ng()));});TRS_L.then(cb,()=>{TRS_L=null;toast('読み込みに失敗しました。通信を確認してね');});}
+function trLoad(cb){if(window.TRS)return cb(window.TRS);if(!TRS_L)TRS_L=new Promise((ok,ng)=>{const ld=(u,f)=>{const s=document.createElement('script');s.src=u;s.onload=f;s.onerror=ng;document.head.appendChild(s);};ld('ores.js?v=11.79',()=>ld('treasure.js?v=11.79',()=>window.TRS?ok(window.TRS):ng()));});TRS_L.then(cb,()=>{TRS_L=null;toast('読み込みに失敗しました。通信を確認してね');});}
 function openTreasure(){closeMenu();trLoad(T=>T.open());}
 function openDeco(){closeMenu();trLoad(T=>T.deco());}
 /* ---- ステージ選択 ---- */
@@ -5376,7 +5376,7 @@ setTimeout(()=>{try{giftFetch();}catch(e){}},6000);
 setTimeout(()=>{try{if(save.rkPend)rkLoseNow('前回のランクバトルは途中で終了したため負けになりました');}catch(e){}},3000);
 function quitBattle(force){{const o=document.getElementById('npOv');if(o)o.remove();}if(B&&B.rank&&save.rkPend&&!(force&&B.busy))rkLoseNow('ランクバトルから退出したため負けになりました');if(!force&&B&&B.busy)return;if(B&&B.net)netClose();try{if(B&&B.hand&&BT)BT.sc.remove(B.hand.o);if(BT&&BT.AG){BT.AG.position.y=0;BT.AG.rotation.x=BT.AG.rotation.z=0;}}catch(e){}B=null;closeMenu&&closeMenu();bgmPlay('room');$('#battle').classList.remove('on');$('#dmgs').innerHTML='';R.paused=false;setTimeout(fuseUnlockChk,1400);}
 </script>
-<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;font:600 10px sans-serif;color:rgba(255,255,255,.35);pointer-events:none">v11.78</div>
+<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;font:600 10px sans-serif;color:rgba(255,255,255,.35);pointer-events:none">v11.79</div>
 <div id="avJoy"><i></i></div><button id="actBtn" onclick="actGo()"><b>座る</b></button><button id="doorBtn" onclick="openDoor()"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e2a8" stroke-width="1.6"><path d="M6 21V8a6 6 0 0 1 12 0v13M4 21h16"/><circle cx="15" cy="13.5" r=".9" fill="#f6e2a8"/></svg>ドアを開ける</button>
 </body>
 </html>

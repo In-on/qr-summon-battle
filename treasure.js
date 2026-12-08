@@ -41,7 +41,7 @@ const rb=k=>{const q=RAR[MATS[k].r];return `<i class="trR" style="--c:${q.c}">${
 const MK=Object.keys(MATS);
 const TOOLS={sh:{n:'スコップ',d:'×印の地面を掘って、鉱石や砂金をさがす'},px:{n:'ツルハシ',d:'空から落ちてきた隕石をくだく'}};
 const DIA_TOOL=10;// ダイヤの道具の値段（ダイヤ）
-const isDT=()=>!!(save.tr&&save.tr.dt);const tName=k=>(isDT()?'ダイヤの':'')+TOOLS[k].n;
+const isDT=k=>{const t=save.tr;return!!(t&&t.dk&&t.dk[k||t.tool]);};const tName=k=>(isDT(k)?'ダイヤの':'')+TOOLS[k].n;
 const ICON={};
 function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function icon(k){if(window.ORE_IMG&&ORE_IMG[k])return ORE_IMG[k];if(ICON[k])return ICON[k];const c=cv(96,96),g=c.getContext('2d'),m=MATS[k];g.translate(48,50);g.shadowColor=m.c;g.shadowBlur=12;
@@ -54,7 +54,7 @@ function icon(k){if(window.ORE_IMG&&ORE_IMG[k])return ORE_IMG[k];if(ICON[k])retu
   else if(k==='pearl'){g.beginPath();g.moveTo(0,-38);g.bezierCurveTo(22,-8,28,10,0,32);g.bezierCurveTo(-28,10,-22,-8,0,-38);g.fillStyle=grad(m.c,m.d);g.fill();g.shadowBlur=0;g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.ellipse(-8,4,5,10,.3,0,7);g.fill();}
   else{const q=g.createLinearGradient(-30,-30,30,30);['#ff7ab0','#ffd36a','#7affc0','#6ac8ff','#c08aff'].forEach((c2,i)=>q.addColorStop(i/4,c2));poly([[0,-36],[30,-12],[22,28],[-22,28],[-30,-12]],q);g.shadowBlur=0;poly([[0,-36],[30,-12],[0,-4],[-30,-12]],'rgba(255,255,255,.45)');poly([[0,-4],[22,28],[-22,28]],'rgba(0,0,0,.14)');}
   return ICON[k]=c.toDataURL();}
-function toolIcon(k,dia){if(dia===undefined)dia=isDT();const id='t_'+k+(dia?'d':'');if(ICON[id])return ICON[id];const c=cv(128,128),g=c.getContext('2d');g.translate(64,64);g.rotate(-PI/4);g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=6;
+function toolIcon(k,dia){if(dia===undefined)dia=isDT(k);const id='t_'+k+(dia?'d':'');if(ICON[id])return ICON[id];const c=cv(128,128),g=c.getContext('2d');g.translate(64,64);g.rotate(-PI/4);g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=6;
   const wood=g.createLinearGradient(-6,0,6,0);wood.addColorStop(0,'#5a3418');wood.addColorStop(.5,'#b9783e');wood.addColorStop(1,'#4a2810');
   const met=g.createLinearGradient(-30,0,30,0);if(dia){met.addColorStop(0,'#2a8ab8');met.addColorStop(.42,'#e8fcff');met.addColorStop(.6,'#7ae4ff');met.addColorStop(1,'#1a5a9a');}else{met.addColorStop(0,'#8a6a2a');met.addColorStop(.45,'#fff0b8');met.addColorStop(.6,'#e2b660');met.addColorStop(1,'#7a5418');}
   if(k==='sh'){g.fillStyle=wood;g.fillRect(-5,-54,10,74);g.fillStyle=met;g.fillRect(-15,-58,30,7);g.beginPath();g.moveTo(-19,16);g.lineTo(19,16);g.lineTo(17,40);g.quadraticCurveTo(0,62,-17,40);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-12,20,5,22);g.fillStyle='#b48cff';g.beginPath();g.arc(0,22,4,0,7);g.fill();}
@@ -67,7 +67,7 @@ const SLOT={x:{n:8,d:[90,240]},m:{n:3,d:[180,420]}};
 function sv(){if(!save.tr||typeof save.tr!=='object')save.tr={};const t=save.tr;if(!t.m||typeof t.m!=='object')t.m={};
   MK.forEach(k=>{const v=Math.floor(+t.m[k]||0);t.m[k]=isFinite(v)?Math.max(0,Math.min(9999,v)):0;});
   if(!t.got||typeof t.got!=='object')t.got={};MK.forEach(k=>{const v=Math.floor(+t.got[k]||0);t.got[k]=Math.max(isFinite(v)?v:0,t.m[k]);});
-  t.tool=t.tool==='px'?'px':'sh';t.dt=t.dt?1:0;if(!Array.isArray(t.s))t.s=[];
+  t.tool=t.tool==='px'?'px':'sh';t.dt=t.dt?1:0;if(!t.dk||typeof t.dk!=='object')t.dk={};for(const k of['sh','px'])t.dk[k]=t.dk[k]||t.dt?1:0;if(!Array.isArray(t.s))t.s=[];
   if(!Array.isArray(save.furn))save.furn=[];save.furn=save.furn.filter(f=>f&&FURN[f.k]);save.furn.forEach(f=>{if(f.o!==undefined&&!MATS[f.o])delete f.o;});return t;}
 
 /* ---------- 共通の部品 ---------- */
@@ -264,7 +264,9 @@ const costOf=F=>FREE&&!F.rare?{}:F.cost;// レアな家具（虹の鉱石を使�
 function buildF(k,e){const o=FURN[k].b(FMat(),e);o.userData.k=k;return o;}
 // 部屋に置く家具は、交換所の見本の FS 倍の大きさ（部屋の本棚・ソファと釣り合う大きさ）
 const FS=2;const FR=k=>(FURN[k].cr||FURN[k].r)*FS;
-function roomF(k,e){const o=buildF(k,e);o.scale.setScalar(FS);o.traverse(m=>{if(m.isLight&&m.distance)m.distance*=FS;});return o;}
+function roomF(k,e){const o=buildF(k,e);o.scale.setScalar(FS);o.traverse(m=>{if(m.isLight&&m.distance)m.distance*=FS;
+  // 透明な物はキャラ（renderOrder 1000）より後に描く：キャラがケースの後ろにいる時、ガラスや鉱石の絵の上にキャラが描かれて「中に入って見える」のを防ぐ
+  const mt=m.material;if(mt&&(Array.isArray(mt)?mt.some(x=>x.transparent):mt.transparent))m.renderOrder=1001+(m.renderOrder||0);});return o;}
 const hasBase=()=>typeof BASEF!=='undefined';
 const THUMB={};
 function thumbs(rd){const need=FK.filter(k=>!THUMB[k]);if(hasBase())BASEF_K.forEach(k=>{if(!THUMB['b_'+k]&&BASEF[k].o)need.push('b_'+k);});if(!need.length||!rd)return;const S=160;
@@ -452,7 +454,7 @@ function freeC(ty,list,not){const used=list.filter(s=>s.ty===ty).map(s=>s.c),o=[
 const TIER=[60,27,12.75,.25];// 銅・銀・金・虹（％）
 const DROP={x:MK.filter(k=>MATS[k].t.startsWith('×')),m:MK.filter(k=>MATS[k].t.startsWith('隕'))};
 const TIER_D=[47,27,25.5,.5];// ダイヤの道具：金・虹が2倍（その分、銅が減る）
-function drops(ty){const T=isDT()?TIER_D:TIER;let r=Math.random()*100,tr=0;for(let i=0;i<4;i++){if(r<T[i]){tr=i;break;}r-=T[i];}
+function drops(ty){const T=isDT(ty==='m'?'px':'sh')?TIER_D:TIER;let r=Math.random()*100,tr=0;for(let i=0;i<4;i++){if(r<T[i]){tr=i;break;}r-=T[i];}
   const L=DROP[ty].filter(k=>MATS[k].r===tr),k=L[(Math.random()*L.length)|0];return{[k]:tr>=2?1:ri(1,2)};}
 
 /* ---------- 演出 ---------- */
@@ -497,11 +499,11 @@ const CSS=`#trv{background:#07060b!important;backdrop-filter:none!important;-web
 #decoBar.on{display:flex}#decoBar span{color:#f6e2a8;font:700 calc(2.2*var(--vh)) 'Zen Kaku Gothic New',sans-serif;white-space:nowrap;padding:0 .4em}#decoBar span.ng{color:#ff9a9a}
 body.trOn #wkBan{display:none!important}
 .frFree{color:#7af0b0!important;font-weight:800}
-.trOre{position:absolute;top:calc(2.2*var(--vh));left:calc(max(calc(3*var(--vw)),env(safe-area-inset-left)));display:flex;align-items:center;gap:calc(.8*var(--vh));padding:calc(.6*var(--vh)) calc(2.4*var(--vh)) calc(.6*var(--vh)) calc(.8*var(--vh));border-radius:99px;border:1.5px solid #e2b660;background:linear-gradient(180deg,rgba(70,40,100,.94),rgba(24,14,34,.94));color:#f6e2a8;font:700 calc(2.7*var(--vh)) 'Shippori Mincho B1',serif;box-shadow:0 0 14px rgba(180,120,255,.45)}
-.trOre img{width:calc(5.2*var(--vh));height:calc(5.2*var(--vh))}.trOre.up{animation:trPop .6s}
+.trOre{position:absolute;top:calc(2.2*var(--vh));left:calc(max(calc(3*var(--vw)),env(safe-area-inset-left)));display:flex;align-items:center;gap:calc(1*var(--vh));padding:calc(.8*var(--vh)) calc(3.2*var(--vh)) calc(.8*var(--vh)) calc(1*var(--vh));border-radius:99px;border:1.5px solid #e2b660;background:linear-gradient(180deg,rgba(70,40,100,.94),rgba(24,14,34,.94));color:#f6e2a8;font:700 calc(3.4*var(--vh)) 'Shippori Mincho B1',serif;box-shadow:0 0 14px rgba(180,120,255,.45)}
+.trOre img{width:calc(7.6*var(--vh));height:calc(7.6*var(--vh))}.trOre.up{animation:trPop .6s}
 .trR{display:inline-flex;align-items:center;justify-content:center;font-style:normal;min-width:1.6em;height:1.6em;padding:0 .25em;border-radius:.4em;font:800 calc(2.5*var(--vh)) 'Zen Kaku Gothic New',sans-serif;color:#1a0e24;background:var(--c);box-shadow:0 0 6px var(--c);vertical-align:middle}
 .frRare{border:1.5px solid #ff9cf0!important;box-shadow:0 0 14px rgba(255,156,240,.4)}.frI b .trR{margin-right:.45em;vertical-align:middle;font-size:calc(1.8*var(--vh))}
-.tlD{margin-top:calc(1.6*var(--vh));display:flex;align-items:center;gap:calc(1.4*var(--vh));justify-content:center;flex-wrap:wrap}.tlD img{width:calc(7*var(--vh));height:calc(7*var(--vh))}.tlD .dia{color:#8ae8ff;font-weight:800}
+.tlD{margin-top:calc(1.6*var(--vh));display:flex;align-items:center;gap:calc(1.4*var(--vh));justify-content:center;flex-wrap:wrap}.tlD img{width:calc(7*var(--vh));height:calc(7*var(--vh))}.tlD .dia{color:#8ae8ff;font-weight:800}.tlDs .tlD{margin-top:calc(1*var(--vh));justify-content:flex-start;text-align:left;padding:calc(.8*var(--vh)) calc(1.4*var(--vh));border-radius:calc(1.4*var(--vh));background:rgba(138,232,255,.07);border:1px solid rgba(138,232,255,.25)}.tlDs .tlD span{flex:1;font-size:calc(2.2*var(--vh))}.tlDs .tlD img{width:calc(6*var(--vh));height:calc(6*var(--vh))}.tlHave{font-style:normal;color:#8ae8ff;font-weight:700;font-size:calc(2.1*var(--vh))}
 .orT{display:flex;gap:calc(1*var(--vh));justify-content:center;margin-bottom:calc(1.2*var(--vh))}.orT button{padding:calc(.8*var(--vh)) calc(2.6*var(--vh));border-radius:99px;border:1.5px solid rgba(226,182,96,.45);background:rgba(24,14,34,.6);color:#cbb8e0;font:700 calc(2.2*var(--vh)) 'Zen Kaku Gothic New',sans-serif}.orT button.on{color:#1a0e24;background:linear-gradient(180deg,#fff0c0,#e2b660);border-color:#ffe08a}
 .orG{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(1*var(--vh));max-height:calc(40*var(--vh));overflow-y:auto;padding:2px}
 .orC{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(.3*var(--vh));padding:calc(1*var(--vh)) calc(.6*var(--vh));border-radius:calc(1.4*var(--vh));border:1.5px solid color-mix(in srgb,var(--c,#888) 70%,transparent);background:radial-gradient(circle at 50% 35%,rgba(90,60,130,.6),rgba(20,12,30,.75));color:#f6e2a8;font:700 calc(2.5*var(--vh)) 'Zen Kaku Gothic New',sans-serif}
@@ -511,7 +513,7 @@ body.trOn #wkBan{display:none!important}
 .orD img{width:calc(12*var(--vh));height:calc(12*var(--vh));flex:none}.orD b{color:#f6e2a8;font-size:calc(2.8*var(--vh));margin-right:.4em}.orD p{margin:.3em 0;color:#e8dcf4;font-size:calc(2.7*var(--vh))}.orD small{color:#cbb8e0;font-size:calc(2.3*var(--vh));line-height:1.6}.orH{width:100%;text-align:center;color:#9a8ab0;font-size:calc(2.6*var(--vh))}`;
 function css(){if($q('#trCss'))return;const s=document.createElement('style');s.id='trCss';s.textContent=CSS;document.head.appendChild(s);}
 function hud(){let L=$q('#trv');if(L)return L;L=document.createElement('div');L.className='layer';L.id='trv';
-  L.innerHTML=`<button class="trOre" id="trOre" onclick="TRS.ores()"><img src="${icon('rain')}" alt=""><span>鉱石</span></button><button class="obtn trHome" onclick="TRS.close()">おうちへ</button><div class="trHint" id="trHint"></div>
+  L.innerHTML=`<button class="trOre" id="trOre" onclick="TRS.ores()"><img src="${icon('crys')}" alt=""><span>鉱石</span></button><button class="obtn trHome" onclick="TRS.close()">おうちへ</button><div class="trHint" id="trHint"></div>
   <div id="trJoy"><i></i></div><button class="trTool" id="trTool" onclick="TRS.equip()"><img alt=""><span>装備</span></button><button class="trAct off" id="trAct"><img alt=""><span></span></button><button class="trNear" id="trNear"></button>`;
   document.body.appendChild(L);
   const A=L.querySelector('#trAct');A.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();act();});
@@ -528,15 +530,25 @@ function hint(s,sec){const e=$q('#trHint');if(!e)return;e.textContent=s;e.style.
 /* ---------- 道具と掘るモーション ----------
    道具は右手の位置に合わせて毎フレーム置く。採取中は、両腕を IK（2関節）で道具の柄に合わせ、背中も曲げる。 */
 let TDM=null;function diaMat(){return TDM||(TDM=M({color:0xaef0ff,emissive:0x2a9ad8,emissiveIntensity:.45,roughness:.08,metalness:.35,flatShading:true}));}
+// ダイヤの道具のきらきら：水色の小さな星が、刃のまわりで順番に光っては消える
+let SPK=null;function sparkTex(){if(SPK)return SPK;const c=cv(64,64),x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(170,240,255,.8)');gr.addColorStop(1,'rgba(90,200,255,0)');
+  x.fillStyle=gr;x.beginPath();for(let i=0;i<8;i++){const a=i*PI/4,r=i%2?7:32;x.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r);}x.closePath();x.fill();SPK=new THREE.CanvasTexture(c);SPK.encoding=THREE.sRGBEncoding;return SPK;}
+function diaSparks(g,hy,rx){for(let i=0;i<7;i++){const m=new THREE.SpriteMaterial({map:sparkTex(),color:0xbff4ff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),sp=new THREE.Sprite(m),ph=i/7,sd=Math.random();
+    sp.renderOrder=1002;g.add(sp);sp.onBeforeRender=()=>{const t=performance.now()/1000*.9+ph,f=t%1,c=Math.floor(t);
+      if(sp.userData.c!==c){sp.userData.c=c;const r=Math.sin(c*12.9898+sd*78.2)*43758.5453,u=r-Math.floor(r),v=(r*7.13)%1;sp.position.set((u-.5)*2*rx,hy+(Math.abs(v)-.5)*rx*1.4,(u-.5)*.08+.03);}
+      const e=Math.sin(Math.min(1,f*2.5)*PI);m.opacity=e*.95;sp.scale.setScalar(.04+e*.17);m.rotation=f*1.5;};}}
+function pickGeo(){// ツルハシの頭：アイコンと同じ三日月形（真ん中が柄の先へふくらみ、両はしの先は手の方へ反る）
+  const k=.0065,P=(x,y)=>[x*k,(y+29)*k],S=new THREE.Shape();S.moveTo(...P(-58,-12));S.quadraticCurveTo(...P(0,-50),...P(58,-12));S.quadraticCurveTo(...P(0,-30),...P(-58,-12));
+  const g=new THREE.ExtrudeGeometry(S,{depth:.05,bevelEnabled:true,bevelThickness:.014,bevelSize:.01,bevelSegments:2,curveSegments:16});g.translate(0,0,-.025);return g;}
 function spadeGeo(){// スコップの刃：上はまっすぐ、両わきから先に向かって丸くすぼまる。少し反らせる
   const W=.15,H=.3,s=new THREE.Shape();s.moveTo(-W,0);s.lineTo(W,0);s.lineTo(W*.98,-H*.55);s.quadraticCurveTo(W*.92,-H*.9,0,-H);s.quadraticCurveTo(-W*.92,-H*.9,-W*.98,-H*.55);s.lineTo(-W,0);
   const g=new THREE.ExtrudeGeometry(s,{depth:.014,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:1,curveSegments:10}),p=g.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,p.getZ(i)-.007+x*x*1.6);}g.computeVertexNormals();return g;}
-function toolMesh(k){const F=FMat(),g=new THREE.Group();g.userData.k=k;const wd=M({color:0x8a5430,roughness:.6}),dia=isDT(),hm=dia?diaMat():F.gold;
+function toolMesh(k){const F=FMat(),g=new THREE.Group();g.userData.k=k;const wd=M({color:0x8a5430,roughness:.6}),dia=isDT(k),hm=dia?diaMat():F.gold;
   if(k==='sh'){mk(new THREE.CylinderGeometry(.022,.026,.95,8),wd,0,-.4,0,g);mk(new THREE.BoxGeometry(.15,.035,.035),F.gold,0,.075,0,g);mk(new THREE.CylinderGeometry(.03,.034,.1,8),F.goldD,0,-.86,0,g);
     mk(new THREE.CylinderGeometry(.036,.07,.08,10),hm,0,-.93,0,g);mk(spadeGeo(),hm,0,-.96,0,g);mk(new THREE.SphereGeometry(.025,8,6),F.cry,0,-.9,.04,g);}
-  else{mk(new THREE.CylinderGeometry(.022,.028,.86,8),wd,0,-.37,0,g);const hd=new THREE.Group();hd.position.y=-.8;g.add(hd);for(const s0 of[-1,1]){const c=mk(new THREE.ConeGeometry(.045,.34,8),dia?hm:F.goldD,s0*.18,-.02,0,hd,{rz:s0*-1.72});c.scale.x=.8;}mk(new THREE.BoxGeometry(.13,.1,.09),F.gold,0,0,0,hd);mk(new THREE.SphereGeometry(.032,8,6),F.cry,0,0,.05,hd);}
-  if(dia)g.add(glowS('#8ae8ff',.5,.35,0,k==='sh'?-1.08:-.8,0));
+  else{mk(new THREE.CylinderGeometry(.022,.028,.86,8),wd,0,-.37,0,g);const hd=new THREE.Group();hd.position.y=-.8;g.add(hd);mk(pickGeo(),dia?hm:F.goldD,0,0,0,hd);mk(new THREE.BoxGeometry(.13,.1,.09),F.gold,0,0,0,hd);mk(new THREE.SphereGeometry(.032,8,6),F.cry,0,0,.05,hd);}
+  if(dia){const hy=k==='sh'?-1.08:-.8;g.add(glowS('#8ae8ff',.5,.35,0,hy,0));diaSparks(g,hy,k==='sh'?.17:.26);}
   g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.renderOrder=1001;}});return g;}
 const Q=THREE.Quaternion;let BN=null;
 function bones(){if(BN&&BN.root===AV.obj)return BN.B;const B={};AV.obj.traverse(n=>{if(n.isBone)B[n.name.replace(/^mixamorig[:_]?/,'')]=n;});BN={root:AV.obj,B};return B;}
@@ -660,15 +672,18 @@ function tutorial(){if(!TR.on)return;modal(pnl('宝探し','',`<div class="ms" s
   `<button class="gbtn" onclick="closeModal()">はじめる</button>`));}
 
 /* ---------- 装備 ---------- */
-function equip(){sfx('tap');const t=sv();const dz=t.dt?`<div class="tlD"><b class="dia">ダイヤの道具</b><span>金・虹の鉱石が出る確率が2倍</span></div>`
-    :`<div class="tlD"><img src="${toolIcon('sh',1)}" alt=""><img src="${toolIcon('px',1)}" alt=""><span>ダイヤのスコップとツルハシ<br><small>金・虹の鉱石が出る確率が2倍</small></span><button class="gbtn" onclick="TRS.diaAsk()">ダイヤ${DIA_TOOL}で交換</button></div>`;
+function equip(){sfx('tap');const t=sv();
+  const dz=`<div class="tlDs">${['sh','px'].map(k=>`<div class="tlD"><img src="${toolIcon(k,1)}" alt=""><span><b class="dia">ダイヤの${TOOLS[k].n}</b><br><small>${k==='sh'?'掘った時':'隕石をくだいた時'}、金・虹の鉱石が2倍出やすい</small></span>${t.dk[k]?'<em class="tlHave">持っている</em>':`<button class="gbtn" onclick="TRS.diaAsk('${k}')">ダイヤ${DIA_TOOL}で交換</button>`}</div>`).join('')}</div>`;
   modal(pnl('装備','使う道具をえらぼう',`<div class="tlS">${['sh','px'].map(k=>`<button class="${t.tool===k?'on':''}" onclick="TRS.setTool('${k}')"><img src="${toolIcon(k)}" alt=""><span>${tName(k)}</span><small>${TOOLS[k].d}</small>${t.tool===k?'<em>装備中</em>':''}</button>`).join('')}</div>${dz}`,`<button class="obtn" onclick="closeModal()">とじる</button>`));}
 function setTool(k,quiet){const t=sv();if(t.tool!==k){t.tool=k;persist();toolHUD();}if(!quiet){sfx('swap');closeModal();msg(tName(k)+'を装備した',toolIcon(k));}}
 function diaHave(){try{return dias();}catch(e){return +save.dia||0;}}
-function diaAsk(){sfx('tap');const n=diaHave();modal(pnl('ダイヤの道具','',`<div class="ms" style="line-height:1.9"><div class="tlD"><img src="${toolIcon('sh',1)}" alt=""><img src="${toolIcon('px',1)}" alt=""></div>ダイヤ <b style="color:#8ae8ff">${DIA_TOOL}個</b> で、スコップとツルハシを<br>ダイヤの道具にかえますか？<br><small>金・虹の鉱石が出る確率が2倍になります（ずっと使えます）<br>持っているダイヤ：${n}個</small></div>`,
-  `<button class="obtn" onclick="TRS.equip()">やめる</button><button class="gbtn" onclick="TRS.diaBuy()">交換する</button>`));}
-function diaBuy(){const t=sv();if(t.dt){equip();return;}if(diaHave()<DIA_TOOL){sfx('miss');msg('ダイヤが足りません');try{closeModal();setTimeout(openDiaShop,400);}catch(e){}return;}
-  save.dia=diaHave()-DIA_TOOL;t.dt=1;persist();try{xfNow();}catch(e){}try{hudAvatar();}catch(e){}if(TR.on){setToolObj();toolHUD();}sfx('win');closeModal();msg('ダイヤの道具を手に入れた！金・虹の鉱石が出やすくなった',toolIcon(t.tool,1));}
+// 交換は2回たしかめる：diaAsk（内容）→ diaAsk2（本当に？）→ diaBuy
+function diaAsk(k){k=k==='px'?'px':'sh';sfx('tap');const n=diaHave();modal(pnl('ダイヤの'+TOOLS[k].n,'',`<div class="ms" style="line-height:1.9"><div class="tlD"><img src="${toolIcon(k,1)}" alt=""></div>ダイヤ <b style="color:#8ae8ff">${DIA_TOOL}個</b> で、${TOOLS[k].n}を<br>ダイヤの${TOOLS[k].n}にかえますか？<br><small>${k==='sh'?'掘った時':'隕石をくだいた時'}、金・虹の鉱石が出る確率が2倍になります（ずっと使えます）<br>持っているダイヤ：${n}個</small></div>`,
+  `<button class="obtn" onclick="TRS.equip()">やめる</button><button class="gbtn" onclick="TRS.diaAsk2('${k}')">交換する</button>`));}
+function diaAsk2(k){k=k==='px'?'px':'sh';sfx('tap');const n=diaHave();if(n<DIA_TOOL){diaBuy(k);return;}modal(pnl('最後の確認','',`<div class="ms" style="line-height:1.9">本当に交換しますか？<br>ダイヤが <b style="color:#8ae8ff">${n}個 → ${n-DIA_TOOL}個</b> になります。<br><small>交換したあとは、元にもどせません</small></div>`,
+  `<button class="obtn" onclick="TRS.equip()">やめる</button><button class="gbtn" onclick="TRS.diaBuy('${k}')">はい、交換する</button>`));}
+function diaBuy(k){k=k==='px'?'px':'sh';const t=sv();if(t.dk[k]){equip();return;}if(diaHave()<DIA_TOOL){sfx('miss');msg('ダイヤが足りません');try{closeModal();setTimeout(openDiaShop,400);}catch(e){}return;}
+  save.dia=diaHave()-DIA_TOOL;t.dk[k]=1;persist();try{xfNow();}catch(e){}try{hudAvatar();}catch(e){}if(TR.on){setToolObj();toolHUD();}sfx('win');closeModal();msg('ダイヤの'+TOOLS[k].n+'を手に入れた！金・虹の鉱石が出やすくなった',toolIcon(k,1));}
 
 /* ---------- 採取 ---------- */
 const NEED={x:'sh',m:'px'},VERB={x:'掘る',m:'くだく'},REACH={x:1.75,m:2.25};
@@ -810,5 +825,5 @@ function bhome(k){if(!hasBase()||RM.car)return;const B=BASEF[k],h=B.home;
   if(save.furnB)delete save.furnB[k];persist();baseFurnApply();sfx('buff');renderDeco();msg(`${B.n}を元の場所にもどした`);}
 addEventListener('keydown',e=>{if(!RM.car||modalOn())return;const k=e.key.toLowerCase();if(k==='r'){rot();}else if(k==='enter'){drop();}else if(k==='escape'){cancel();}});
 
-window.TRS={open,close,equip,setTool,diaAsk,diaBuy,buy,shop,ores,deco,showcase,setCase,place,move,store,rot,drop,cancel,roomSync,bmove,bstore,bhome,_:{TR,RM,CAND,FURN,sv,slots,thumbs,THUMB,OBST,TREES}};
+window.TRS={open,close,equip,setTool,diaAsk,diaAsk2,diaBuy,buy,shop,ores,deco,showcase,setCase,place,move,store,rot,drop,cancel,roomSync,bmove,bstore,bhome,_:{TR,RM,CAND,FURN,sv,slots,thumbs,THUMB,OBST,TREES}};
 })();
