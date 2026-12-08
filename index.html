@@ -3323,7 +3323,7 @@ function buildFurniture(sc){
   for(const[x,z] of[[-SW/2+.15,-.4],[SW/2-.15,-.4],[-SW/2+.15,.4],[SW/2-.15,.4]])mk(new THREE.CylinderGeometry(.05,.035,.22,10),woodD,x,.11,z,so);
   const pil=M({color:0xf0e6d6,roughness:.95,map:fab});for(const x of[-1.1,1.1])mk(rbox(.62,.52,.18,.09,5),pil,x,1.12,-.15,so,{rx:-.28,rz:x<0?.1:-.1});
   // ベージュのラグ
-  const rg=mk(new THREE.PlaneGeometry(3.4,4.6),M({map:ctex(256,256,drawRugB),roughness:1}),7.8,.006,1.3);rg.rotation.x=-Math.PI/2;
+  const rgG=new THREE.Group();rgG.position.set(7.8,0,1.3);G.add(rgG);const rg=mk(new THREE.PlaneGeometry(3.4,4.6),M({map:ctex(256,256,drawRugB),roughness:1}),0,.006,0,rgG);rg.rotation.x=-Math.PI/2;
   // --- ミニテーブル（ソファの前） ---
   const tb=new THREE.Group();tb.position.set(7.35,0,1.3);tb.rotation.y=Math.PI/2;G.add(tb);
   bx(1.9,.09,.9,wood,0,.62,0,tb,{cs:1});bx(1.76,.12,.78,woodD,0,.52,0,tb);
@@ -3354,10 +3354,31 @@ function buildFurniture(sc){
   for(let i=0;i<13;i++){const a=i/13*Math.PI*2+frnd(-.2,.2),tilt=frnd(.1,.55),len=frnd(.9,1.9);const g1=new THREE.Group();g1.position.y=.8;g1.rotation.y=a;pl.add(g1);const g2=new THREE.Group();g2.rotation.x=tilt;g1.add(g2);
     const s=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,len,6),stM);s.position.y=len/2;g2.add(s);const l=new THREE.Mesh(bG,bM[i%3]);l.position.y=len-.05;l.rotation.set(frnd(.3,.9),0,frnd(-.3,.3));l.scale.setScalar(frnd(.9,1.3));g2.add(l);
     const l2=new THREE.Mesh(bG,bM[(i+1)%3]);l2.position.y=len*.6;l2.rotation.set(frnd(.6,1.2),Math.PI,frnd(-.3,.3));l2.scale.setScalar(frnd(.6,.9));g2.add(l2);}
+  BASEF.shelf.o=bs;BASEF.sofa.o=so;BASEF.table.o=tb;BASEF.lamp.o=fl;BASEF.plant.o=pl;BASEF.rug.o=rgG;
+  try{baseFurnApply();}catch(e){console.warn(e);}
   return G;}
+// 最初からある家具（もようがえで動かす・しまうことができる）。save.furnB={キー:{on,x,z,r}}（無ければ元の場所）
+// w×d は家具の大きさ（家具の向きでの横×奥行き）。当たり判定は、長い辺にそって並べた円で作る（回しても合う）
+const BASEF={
+  shelf:{n:'本棚',d:'木目の大きな本棚',home:[-9.55,-2.8,Math.PI/2],w:3.4,dp:.62},
+  sofa:{n:'ソファ',d:'赤いファブリックのソファ',home:[9.0,1.3,-Math.PI/2],w:3.6,dp:1.05},
+  table:{n:'ミニテーブル',d:'鉢植えとランタンをのせた木のテーブル',home:[7.35,1.3,Math.PI/2],w:1.9,dp:.9},
+  lamp:{n:'フロアランプ',d:'やさしい光の真ちゅうのランプ',home:[8.4,-2.4,0],w:.8,dp:.8},
+  plant:{n:'観葉植物',d:'大きな葉の鉢植え',home:[8.6,8,0],w:1.1,dp:1.1},
+  rug:{n:'ラグ',d:'ベージュのやわらかいラグ',home:[7.8,1.3,0],w:3.4,dp:4.6,flat:1}};
+const BASEF_K=Object.keys(BASEF);
+function baseFurnState(k){const B=BASEF[k],h=B.home;if(!save.furnB||typeof save.furnB!=='object')save.furnB={};const s=save.furnB[k];
+  if(!s||typeof s!=='object')return{on:1,x:h[0],z:h[1],r:h[2]};return{on:s.on===0?0:1,x:isFinite(+s.x)?+s.x:h[0],z:isFinite(+s.z)?+s.z:h[1],r:isFinite(+s.r)?+s.r:h[2]};}
+function baseFurnCircles(k,x,z,r){const B=BASEF[k];if(B.flat)return[];const rr=B.dp/2+.04,n=Math.max(1,Math.ceil((B.w-2*rr)/(rr*1.2))+1),out=[];
+  for(let i=0;i<n;i++){const t=n===1?0:(-B.w/2+rr)+(B.w-2*rr)*i/(n-1);out.push([x+Math.cos(r)*t,z-Math.sin(r)*t,rr]);}return out;}
+// 家具を今の状態の場所に出す（当たり判定も作り直す）。skip の家具は運んでいる途中なので出さない
+function baseFurnApply(skip){for(const k of BASEF_K){const B=BASEF[k];if(B.cir)for(const c of B.cir){const i=FURN_CIR.indexOf(c);if(i>=0)FURN_CIR.splice(i,1);}B.cir=[];
+    if(!B.o)continue;const s=baseFurnState(k);if(k===skip)continue;B.o.visible=!!s.on;if(!s.on)continue;B.o.position.x=s.x;B.o.position.z=s.z;B.o.rotation.y=s.r;
+    B.cir=baseFurnCircles(k,s.x,s.z,s.r);for(const c of B.cir)FURN_CIR.push(c);}
+  try{R.rd.shadowMap.needsUpdate=true;}catch(e){}}
 // 家具の当たり判定（x0,x1,z0,z1）見た目どおりの大きさ
-const FURN_COLS=[[-10,-9.15,-4.6,-1.0],[8.35,10,-.6,3.2],[6.85,7.85,.3,2.3]];
-const FURN_CIR=[[8.4,-2.4,.4],[8.6,8,.55]];
+const FURN_COLS=[];// 箱の当たり判定（今は使っていない。最初の家具は BASEF の円で判定する）
+const FURN_CIR=[];
 
 // ===== 冒険・対戦のドア =====
 function buildDoor(sc){
@@ -3411,7 +3432,7 @@ setInterval(()=>{try{wkBan();}catch(_){}},1000);
 function openDoor(){sfx('open');modal(pnl('どこへ行く？','',`<div class="vsel"><button class="mi" style="position:relative" onclick="closeModal();openStages()"><b>冒険</b><small>ステージを選んでボスに挑む</small>${wkLeft()?`<span class="wkSide">${wkX('calc(6*var(--vh))')}</span>`:''}</button><button class="mi" onclick="closeModal();openTreasure()"><b>宝探し</b><small>素材を集めて、家具と交換しよう</small></button><button class="mi" onclick="closeModal();openVersus()"><b>対戦</b><small>ひとりで／ランクバトル／フレンド</small></button></div>`,`<button class="obtn" onclick="closeModal()">とじる</button>`));}
 /* ---- 宝探し・もようがえ（treasure.js は必要なときだけ読み込む） ---- */
 let TRS_L=null;
-function trLoad(cb){if(window.TRS)return cb(window.TRS);if(!TRS_L)TRS_L=new Promise((ok,ng)=>{const ld=(u,f)=>{const s=document.createElement('script');s.src=u;s.onload=f;s.onerror=ng;document.head.appendChild(s);};ld('ores.js?v=11.76',()=>ld('treasure.js?v=11.76',()=>window.TRS?ok(window.TRS):ng()));});TRS_L.then(cb,()=>{TRS_L=null;toast('読み込みに失敗しました。通信を確認してね');});}
+function trLoad(cb){if(window.TRS)return cb(window.TRS);if(!TRS_L)TRS_L=new Promise((ok,ng)=>{const ld=(u,f)=>{const s=document.createElement('script');s.src=u;s.onload=f;s.onerror=ng;document.head.appendChild(s);};ld('ores.js?v=11.77',()=>ld('treasure.js?v=11.77',()=>window.TRS?ok(window.TRS):ng()));});TRS_L.then(cb,()=>{TRS_L=null;toast('読み込みに失敗しました。通信を確認してね');});}
 function openTreasure(){closeMenu();trLoad(T=>T.open());}
 function openDeco(){closeMenu();trLoad(T=>T.deco());}
 /* ---- ステージ選択 ---- */
@@ -5332,7 +5353,7 @@ setTimeout(()=>{try{giftFetch();}catch(e){}},6000);
 setTimeout(()=>{try{if(save.rkPend)rkLoseNow('前回のランクバトルは途中で終了したため負けになりました');}catch(e){}},3000);
 function quitBattle(force){{const o=document.getElementById('npOv');if(o)o.remove();}if(B&&B.rank&&save.rkPend&&!(force&&B.busy))rkLoseNow('ランクバトルから退出したため負けになりました');if(!force&&B&&B.busy)return;if(B&&B.net)netClose();try{if(B&&B.hand&&BT)BT.sc.remove(B.hand.o);if(BT&&BT.AG){BT.AG.position.y=0;BT.AG.rotation.x=BT.AG.rotation.z=0;}}catch(e){}B=null;closeMenu&&closeMenu();bgmPlay('room');$('#battle').classList.remove('on');$('#dmgs').innerHTML='';R.paused=false;setTimeout(fuseUnlockChk,1400);}
 </script>
-<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;font:600 10px sans-serif;color:rgba(255,255,255,.35);pointer-events:none">v11.76</div>
+<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;font:600 10px sans-serif;color:rgba(255,255,255,.35);pointer-events:none">v11.77</div>
 <div id="avJoy"><i></i></div><button id="doorBtn" onclick="openDoor()"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e2a8" stroke-width="1.6"><path d="M6 21V8a6 6 0 0 1 12 0v13M4 21h16"/><circle cx="15" cy="13.5" r=".9" fill="#f6e2a8"/></svg>ドアを開ける</button>
 </body>
 </html>

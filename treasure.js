@@ -198,15 +198,19 @@ const FMAX=15;
 const FREE=true;// 家具はすべて無料で交換できる
 const costOf=F=>FREE?{}:F.cost;
 function buildF(k,e){const o=FURN[k].b(FMat(),e);o.userData.k=k;return o;}
+// 部屋に置く家具は、交換所の見本の FS 倍の大きさ（部屋の本棚・ソファと釣り合う大きさ）
+const FS=2;const FR=k=>FURN[k].r*FS;
+function roomF(k,e){const o=buildF(k,e);o.scale.setScalar(FS);o.traverse(m=>{if(m.isLight&&m.distance)m.distance*=FS;});return o;}
+const hasBase=()=>typeof BASEF!=='undefined';
 const THUMB={};
-function thumbs(rd){const need=FK.filter(k=>!THUMB[k]);if(!need.length||!rd)return;const S=160;
+function thumbs(rd){const need=FK.filter(k=>!THUMB[k]);if(hasBase())BASEF_K.forEach(k=>{if(!THUMB['b_'+k]&&BASEF[k].o)need.push('b_'+k);});if(!need.length||!rd)return;const S=160;
   try{const rt=new THREE.WebGLRenderTarget(S,S);rt.texture.encoding=THREE.sRGBEncoding;const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff0e0,0x403050,.8));const dl=new THREE.DirectionalLight(0xffffff,1.0);dl.position.set(2,4,3);sc.add(dl);
     const cam=new THREE.PerspectiveCamera(30,1,.05,60),buf=new Uint8Array(S*S*4),c=cv(S,S),cx=c.getContext('2d'),id=cx.createImageData(S,S);
     const prev=rd.getRenderTarget(),pc=new THREE.Color();rd.getClearColor(pc);const pa=rd.getClearAlpha();rd.setClearColor(0x000000,0);
-    for(const k of need){const o=buildF(k);sc.add(o);o.updateMatrixWorld(true);const bb=new THREE.Box3();o.traverse(m=>{if(m.isMesh)bb.expandByObject(m);});const ce=bb.getCenter(new V3()),sz=bb.getSize(new V3());
+    for(const k of need){const base=k.startsWith('b_');const o=base?BASEF[k.slice(2)].o.clone():buildF(k);if(base){o.visible=true;o.position.set(0,0,0);o.rotation.set(0,0,0);o.traverse(m=>{if(m.isLight)m.visible=false;});}sc.add(o);o.updateMatrixWorld(true);const bb=new THREE.Box3();o.traverse(m=>{if(m.isMesh)bb.expandByObject(m);});const ce=bb.getCenter(new V3()),sz=bb.getSize(new V3());
       const r=Math.max(sz.x,sz.y,sz.z)*.5,d=r/Math.sin(THREE.MathUtils.degToRad(15));const dir=new V3(.55,.42,.8).normalize();cam.position.copy(ce).addScaledVector(dir,d);cam.lookAt(ce);
       if(o.userData.tick)o.userData.tick(1.3);rd.setRenderTarget(rt);rd.clear();rd.render(sc,cam);rd.readRenderTargetPixels(rt,0,0,S,S,buf);
-      for(let y=0;y<S;y++){const sr=(S-1-y)*S*4;id.data.set(buf.subarray(sr,sr+S*4),y*S*4);}cx.putImageData(id,0,0);THUMB[k]=c.toDataURL();sc.remove(o);o.traverse(m=>{if(m.geometry)m.geometry.dispose();});}
+      for(let y=0;y<S;y++){const sr=(S-1-y)*S*4;id.data.set(buf.subarray(sr,sr+S*4),y*S*4);}cx.putImageData(id,0,0);THUMB[k]=c.toDataURL();sc.remove(o);if(!base)o.traverse(m=>{if(m.geometry)m.geometry.dispose();});}
     rd.setRenderTarget(prev);rd.setClearColor(pc,pa);rt.dispose();}catch(e){console.warn('thumb',e);}}
 const thumbHTML=k=>THUMB[k]?`<img class="th" src="${THUMB[k]}" alt="">`:`<i class="th"></i>`;
 
@@ -660,8 +664,8 @@ function roomOK(){return typeof R!=='undefined'&&R.ready&&R.sc;}
 function roomSync(){if(!roomOK())return;sv();if(!RM.g){RM.g=new THREE.Group();R.sc.add(RM.g);roomTick();}
   for(const o of RM.objs){RM.g.remove(o);o.traverse(m=>{if(m.geometry)m.geometry.dispose();});}RM.objs=[];
   for(const c of RM.cir){const i=FURN_CIR.indexOf(c);if(i>=0)FURN_CIR.splice(i,1);}RM.cir=[];
-  for(const f of save.furn){if(!f.on||f===(RM.car&&RM.car.e))continue;const o=buildF(f.k,f);o.position.set(+f.x||0,0,+f.z||0);o.rotation.y=+f.r||0;o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});RM.g.add(o);RM.objs.push(o);
-    const c=[+f.x||0,+f.z||0,FURN[f.k].r];FURN_CIR.push(c);RM.cir.push(c);}
+  for(const f of save.furn){if(!f.on||f===(RM.car&&RM.car.e))continue;const o=roomF(f.k,f);o.position.set(+f.x||0,0,+f.z||0);o.rotation.y=+f.r||0;o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});RM.g.add(o);RM.objs.push(o);
+    const c=[+f.x||0,+f.z||0,FR(f.k)];FURN_CIR.push(c);RM.cir.push(c);}
   try{R.rd.shadowMap.needsUpdate=true;}catch(e){}}
 function roomTick(){requestAnimationFrame(roomTick);if(!roomOK()||R.paused)return;const t=performance.now()/1000;for(const o of RM.objs)if(o.userData.tick)o.userData.tick(t);if(RM.car){carryStep(t);}}
 function validAt(x,z,r,self){if(Math.abs(x)>9.55-r||Math.abs(z)>9.55-r)return false;if(Math.hypot(x,z)<1.75+r+.1)return false;if(x>-8.3&&x<-4.1&&z>7.4)return false;
@@ -669,10 +673,12 @@ function validAt(x,z,r,self){if(Math.abs(x)>9.55-r||Math.abs(z)>9.55-r)return fa
   for(const c of FURN_CIR){if(c===self)continue;if(Math.hypot(x-c[0],z-c[1])<c[2]+r-.05)return false;}return true;}
 function deco(){if(!roomOK()){toast('部屋の準備中です');return;}try{closeMenu();}catch(e){}css();sv();if(RM.car)return;sfx('open');thumbs(R.rd);renderDeco();}
 function renderDeco(){const kinds=FK.filter(k=>save.furn.some(f=>f.k===k)),placed=save.furn.filter(f=>f.on).length;
-  const body=kinds.length?`<div class="psub" style="margin-bottom:calc(1*var(--vh))">部屋に置いている家具：${placed}/${FMAX}</div><div class="frL">${kinds.map(k=>{const all=save.furn.filter(f=>f.k===k),on=all.filter(f=>f.on).length;
+  const own=kinds.length?`<div class="psub" style="margin-bottom:calc(1*var(--vh))">部屋に置いている家具：${placed}/${FMAX}</div><div class="frL">${kinds.map(k=>{const all=save.furn.filter(f=>f.k===k),on=all.filter(f=>f.on).length;
       return `<div class="frI">${thumbHTML(k)}<div class="tx"><b>${FURN[k].n}</b><small>${FURN[k].d}</small><small class="frOwn">部屋に ${on} ／ 持っている ${all.length}</small></div><div class="frB">${on<all.length?`<button class="gbtn" ${placed>=FMAX?'disabled':''} onclick="TRS.place('${k}')">置く</button>`:''}${on?`<button class="obtn" onclick="TRS.move('${k}')">動かす</button><button class="obtn" onclick="TRS.store('${k}')">しまう</button>`:''}${k==='case'&&on?`<button class="gbtn" onclick="TRS.showcase()">飾る</button>`:''}</div></div>`;}).join('')}</div>`
-    :`<div class="ms" style="line-height:1.9">まだ家具を持っていません。<br>ドアの「<b class="gt">宝探し</b>」で素材を集めて、<br><b class="gt">家具交換所</b>で家具と交換しよう！</div>`;
-  modal(pnl('もようがえ','',body,`<button class="obtn" onclick="closeModal()">とじる</button>${kinds.length?'':'<button class="gbtn" onclick="closeModal();openTreasure()">宝探しへ</button>'}`));}
+    :`<div class="psub" style="line-height:1.7">交換した家具はまだありません。ドアの「<b class="gt">宝探し</b>」で素材を集めて、<b class="gt">家具交換所</b>で交換しよう！</div>`;
+  const base=hasBase()?`<div class="psub" style="margin:calc(1.6*var(--vh)) 0 calc(1*var(--vh))">最初からある家具</div><div class="frL">${BASEF_K.map(k=>{const B=BASEF[k],st=baseFurnState(k);
+      return `<div class="frI">${THUMB['b_'+k]?`<img class="th" src="${THUMB['b_'+k]}" alt="">`:''}<div class="tx"><b>${B.n}</b><small>${B.d}</small><small class="frOwn">${st.on?'部屋に置いています':'しまっています'}</small></div><div class="frB">${st.on?`<button class="obtn" onclick="TRS.bmove('${k}')">動かす</button><button class="obtn" onclick="TRS.bstore('${k}')">しまう</button>`:`<button class="gbtn" onclick="TRS.bmove('${k}')">置く</button>`}${(st.on&&(st.x!==B.home[0]||st.z!==B.home[1]||st.r!==B.home[2]))||!st.on?`<button class="obtn" onclick="TRS.bhome('${k}')">元の場所</button>`:''}</div></div>`;}).join('')}</div>`:'';
+  modal(pnl('もようがえ','',own+base,`<button class="obtn" onclick="closeModal()">とじる</button>${kinds.length?'':'<button class="gbtn" onclick="closeModal();openTreasure()">宝探しへ</button>'}`));}
 function showcase(i){const cs=save.furn.filter(f=>f.k==='case'&&f.on);if(!cs.length)return;sfx('tap');const t=sv();
   if(i===undefined&&cs.length===1)i=0;
   if(i===undefined){modal(pnl('どのケースに飾る？','',`<div class="frL">${cs.map((f,j)=>`<div class="frI"><img class="th" src="${f.o?icon(f.o):THUMB.case||''}" alt=""><div class="tx"><b>展示ケース ${j+1}</b><small>${f.o?MATS[f.o].n+'を飾っています':'まだ何も飾っていません'}</small></div><div class="frB"><button class="gbtn" onclick="TRS.showcase(${j})">選ぶ</button></div></div>`).join('')}</div>`,`<button class="obtn" onclick="TRS.deco()">もどる</button>`));return;}
@@ -684,17 +690,32 @@ function nearestPlaced(k){let b=null,bd=1e9;for(const f of save.furn){if(f.k!==k
 function place(k){if(save.furn.filter(f=>f.on).length>=FMAX){msg(`部屋に置けるのは${FMAX}個までです`);return;}const e=save.furn.find(f=>f.k===k&&!f.on);if(!e)return;closeModal();startCarry(e,null);}
 function move(k){const e=nearestPlaced(k);if(!e)return;closeModal();startCarry(e,{x:e.x,z:e.z,r:e.r});}
 function store(k){const e=nearestPlaced(k);if(!e)return;e.on=0;delete e.x;delete e.z;delete e.r;persist();roomSync();sfx('swap');renderDeco();msg(`${FURN[k].n}をしまった`);}
-function startCarry(e,orig){const o=buildF(e.k,e);o.traverse(m=>{if(m.isMesh)m.castShadow=true;});R.sc.add(o);const rg=new THREE.Mesh(new THREE.RingGeometry(FURN[e.k].r,FURN[e.k].r+.08,48),new THREE.MeshBasicMaterial({color:0x7aff9a,transparent:true,opacity:.8,depthWrite:false}));rg.rotation.x=-PI/2;rg.position.y=.03;o.add(rg);
+function startCarry(e,orig){const o=roomF(e.k,e);o.traverse(m=>{if(m.isMesh)m.castShadow=true;});R.sc.add(o);const rg=new THREE.Mesh(new THREE.RingGeometry(FURN[e.k].r,FURN[e.k].r+.04,48),new THREE.MeshBasicMaterial({color:0x7aff9a,transparent:true,opacity:.8,depthWrite:false}));rg.rotation.x=-PI/2;rg.position.y=.03/FS;o.add(rg);
   RM.car={e,o,rg,orig,rot:orig?orig.r||0:Math.round(((AV.ang+PI)%(PI*2))/(PI/4))*(PI/4),ok:false};roomSync();bar();sfx('tap');}
-function carryStep(t){const c=RM.car,r=FURN[c.e.k].r,d=1.0+r;const x=AV.x+Math.sin(AV.ang)*d,z=AV.z+Math.cos(AV.ang)*d;c.x=x;c.z=z;c.o.position.set(x,.04+Math.sin(t*4)*.03,z);c.o.rotation.y=c.rot;c.ok=validAt(x,z,r,null);c.rg.material.color.set(c.ok?0x7aff9a:0xff6a6a);c.rg.material.opacity=.55+Math.sin(t*6)*.25;
+function carryStep(t){const c=RM.car,B=c.b&&BASEF[c.b],r=B?Math.max(B.w,B.dp)/2:FR(c.e.k),d=1.0+r;const x=AV.x+Math.sin(AV.ang)*d,z=AV.z+Math.cos(AV.ang)*d;c.x=x;c.z=z;c.o.position.set(x,B&&B.flat?.01:.04+Math.sin(t*4)*.03,z);c.o.rotation.y=c.rot;c.ok=B?validBase(c.b,x,z,c.rot):validAt(x,z,r,null);c.rg.material.color.set(c.ok?0x7aff9a:0xff6a6a);c.rg.material.opacity=.55+Math.sin(t*6)*.25;
   const s=$q('#decoBar span');if(s){const tx=c.ok?'歩いて場所を決めよう':'ここには置けません';if(s.textContent!==tx){s.textContent=tx;s.classList.toggle('ng',!c.ok);}}if(c.o.userData.tick)c.o.userData.tick(t);}
 function bar(){let b=$q('#decoBar');if(!b){b=document.createElement('div');b.id='decoBar';const g=$q('#game')||document.body;g.appendChild(b);}
   b.innerHTML=`<span>歩いて場所を決めよう</span><button class="obtn" onclick="TRS.rot()">回す</button><button class="gbtn" onclick="TRS.drop()">ここに置く</button><button class="obtn" onclick="TRS.cancel()">${RM.car&&RM.car.orig?'もどす':'やめる'}</button>`;b.classList.add('on');}
 function rot(){if(!RM.car)return;RM.car.rot+=PI/4;sfx('tap');}
-function drop(){const c=RM.car;if(!c)return;if(!c.ok){sfx('miss');msg('ここには置けません（壁・召喚台・ほかの家具から離してね）');return;}c.e.on=1;c.e.x=+c.x.toFixed(2);c.e.z=+c.z.toFixed(2);c.e.r=+(c.rot%(PI*2)).toFixed(3);endCarry();persist();sfx('buff');msg(FURN[c.e.k].n+'を置いた！',THUMB[c.e.k]);}
-function cancel(){const c=RM.car;if(!c)return;if(c.orig){Object.assign(c.e,c.orig);c.e.on=1;}endCarry();sfx('tap');}
-function endCarry(){const c=RM.car;RM.car=null;if(c){R.sc.remove(c.o);c.o.traverse(m=>{if(m.geometry)m.geometry.dispose();});}const b=$q('#decoBar');if(b)b.classList.remove('on');roomSync();}
+function drop(){const c=RM.car;if(!c)return;if(!c.ok){sfx('miss');msg('ここには置けません（壁・召喚台・ほかの家具から離してね）');return;}
+  if(c.b){save.furnB=save.furnB&&typeof save.furnB==='object'?save.furnB:{};save.furnB[c.b]={on:1,x:+c.x.toFixed(2),z:+c.z.toFixed(2),r:+(c.rot%(PI*2)).toFixed(3)};endCarry();persist();sfx('buff');msg(BASEF[c.b].n+'を置いた！',THUMB['b_'+c.b]);return;}
+  c.e.on=1;c.e.x=+c.x.toFixed(2);c.e.z=+c.z.toFixed(2);c.e.r=+(c.rot%(PI*2)).toFixed(3);endCarry();persist();sfx('buff');msg(FURN[c.e.k].n+'を置いた！',THUMB[c.e.k]);}
+function cancel(){const c=RM.car;if(!c)return;if(c.orig&&c.e){Object.assign(c.e,c.orig);c.e.on=1;}endCarry();sfx('tap');}
+function endCarry(){const c=RM.car;RM.car=null;if(c){if(c.b){c.o.remove(c.rg);c.rg.geometry.dispose();c.o.position.y=0;}else{R.sc.remove(c.o);c.o.traverse(m=>{if(m.geometry)m.geometry.dispose();});}}const b=$q('#decoBar');if(b)b.classList.remove('on');if(hasBase())baseFurnApply();roomSync();}
+/* ---- 最初からある家具（本棚・ソファなど。index.html の BASEF）を動かす・しまう ---- */
+function validBase(k,x,z,r){const B=BASEF[k],hw=B.w/2,hd=B.dp/2,cs=Math.cos(r),sn=Math.sin(r);
+  for(const[a,b] of[[-hw,-hd],[hw,-hd],[-hw,hd],[hw,hd]]){const wx=x+cs*a+sn*b,wz=z-sn*a+cs*b;if(Math.abs(wx)>9.9||Math.abs(wz)>9.9)return false;}
+  if(B.flat){const lx=cs*(-x)-sn*(-z),lz=sn*(-x)+cs*(-z);const qx=Math.max(-hw,Math.min(hw,lx)),qz=Math.max(-hd,Math.min(hd,lz));return Math.hypot(lx-qx,lz-qz)>1.9;}
+  for(const c of baseFurnCircles(k,x,z,r)){const[cx,cz,cr]=c;if(Math.hypot(cx,cz)<1.75+cr+.1)return false;if(cx>-8.3-cr&&cx<-4.1+cr&&cz>7.4-cr)return false;
+    for(const o of FURN_CIR)if(Math.hypot(cx-o[0],cz-o[1])<o[2]+cr-.05)return false;}return true;}
+function bmove(k){if(!hasBase()||RM.car)return;const B=BASEF[k];if(!B||!B.o)return;closeModal();const st=baseFurnState(k);baseFurnApply(k);B.o.visible=true;
+  const rg=new THREE.Mesh(new THREE.PlaneGeometry(B.w+.12,B.dp+.12),new THREE.MeshBasicMaterial({color:0x7aff9a,transparent:true,opacity:.35,depthWrite:false}));rg.rotation.x=-PI/2;rg.position.y=.03;B.o.add(rg);
+  RM.car={b:k,o:B.o,rg,orig:st.on?st:null,rot:st.on?st.r:Math.round(((AV.ang+PI)%(PI*2))/(PI/4))*(PI/4),ok:false};roomSync();bar();sfx('tap');}
+function bstore(k){if(!hasBase()||RM.car)return;const st=baseFurnState(k);save.furnB=save.furnB&&typeof save.furnB==='object'?save.furnB:{};save.furnB[k]={on:0,x:st.x,z:st.z,r:st.r};persist();baseFurnApply();sfx('swap');renderDeco();msg(`${BASEF[k].n}をしまった`);}
+function bhome(k){if(!hasBase()||RM.car)return;const B=BASEF[k],h=B.home;
+  baseFurnApply(k);const ok=validBase(k,h[0],h[1],h[2]);baseFurnApply();if(!ok){sfx('miss');msg('元の場所にほかの家具があります。先に動かしてね');return;}
+  if(save.furnB)delete save.furnB[k];persist();baseFurnApply();sfx('buff');renderDeco();msg(`${B.n}を元の場所にもどした`);}
 addEventListener('keydown',e=>{if(!RM.car||modalOn())return;const k=e.key.toLowerCase();if(k==='r'){rot();}else if(k==='enter'){drop();}else if(k==='escape'){cancel();}});
 
-window.TRS={open,close,equip,setTool,buy,shop,ores,deco,showcase,setCase,place,move,store,rot,drop,cancel,roomSync,_:{TR,RM,CAND,FURN,sv,slots,thumbs,THUMB,OBST,TREES}};
+window.TRS={open,close,equip,setTool,buy,shop,ores,deco,showcase,setCase,place,move,store,rot,drop,cancel,roomSync,bmove,bstore,bhome,_:{TR,RM,CAND,FURN,sv,slots,thumbs,THUMB,OBST,TREES}};
 })();
