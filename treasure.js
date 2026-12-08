@@ -260,7 +260,7 @@ const FK=Object.keys(FURN);
 const OTX={};function oreTex(k){if(OTX[k])return OTX[k];const t=new THREE.TextureLoader().load(icon(k));t.encoding=THREE.sRGBEncoding;return OTX[k]=t;}
 const FMAX=10;
 const FREE=true;// 家具はすべて無料で交換できる
-const costOf=F=>FREE&&!F.rare?{}:F.cost;// レアな家具（虹の鉱石を使う）は、無料のときも素材が必要
+const costOf=F=>FREE?{}:F.cost;// 今はレアな家具も無料（FREE=false にすると cost の素材が必要になる）
 function buildF(k,e){const o=FURN[k].b(FMat(),e);o.userData.k=k;return o;}
 // 部屋に置く家具は、交換所の見本の FS 倍の大きさ（部屋の本棚・ソファと釣り合う大きさ）
 const FS=2;const FR=k=>(FURN[k].cr||FURN[k].r)*FS;
@@ -710,7 +710,7 @@ function shop(){if(!TR.on)return;sfx('open');thumbs(TR.rd);renderShop();}
 function renderShop(){const t=sv();const own=k=>save.furn.filter(f=>f.k===k).length;
   const L=FK.map(k=>{const F=FURN[k],C=costOf(F),ok=Object.keys(C).every(m=>t.m[m]>=C[m]),n=own(k);
     return `<div class="frI${F.rare?' frRare':''}">${thumbHTML(k)}<div class="tx"><b>${F.rare?'<i class="trR" style="--c:#ff9cf0">レア</i>':''}${F.n}</b>${n?`<small class="frOwn">持っている：${n}</small>`:''}<small>${F.d}</small><div class="frC">${Object.keys(C).length?Object.keys(C).map(m=>chip(m,t.m[m],C[m])).join(''):'<span class="frFree">無料</span>'}</div></div><div class="frB"><button class="gbtn" ${ok?'':'disabled'} onclick="TRS.buy('${k}')">交換</button></div></div>`;}).join('');
-  modal(pnl('家具交換所',FREE?'ふつうの家具は無料。レアな家具は、虹の鉱石などの素材と交換できます':'集めた素材と、すてきな家具を交換できます',`${FREE&&!FK.some(k=>FURN[k].rare)?'':`<div class="frMat">${MK.map(k=>`<span class="trChip"><img src="${icon(k)}" alt="">${t.m[k]}</span>`).join('')}</div>`}<div class="frL">${L}</div>`,`<button class="obtn" onclick="closeModal()">とじる</button>`));}
+  modal(pnl('家具交換所',FREE?'家具はレアな家具もふくめて、すべて無料で交換できます':'集めた素材と、すてきな家具を交換できます',`${FREE?'':`<div class="frMat">${MK.map(k=>`<span class="trChip"><img src="${icon(k)}" alt="">${t.m[k]}</span>`).join('')}</div>`}<div class="frL">${L}</div>`,`<button class="obtn" onclick="closeModal()">とじる</button>`));}
 function buy(k){const t=sv(),F=FURN[k];if(!F)return;const C=costOf(F);if(!Object.keys(C).every(m=>t.m[m]>=C[m])){sfx('miss');msg('素材が足りません');return;}
   for(const m in C)t.m[m]-=C[m];save.furn.push({k,on:0});persist();sfx('win');matsHUD();
   const sc=$q('#modal .frL')?$q('#modal .frL').scrollTop:0;renderShop();const l=$q('#modal .frL');if(l)l.scrollTop=sc;msg(`${F.n}を手に入れた！`,THUMB[k]);matsHUD();setTimeout(()=>msg('スマホの「もようがえ」で部屋に置けます'),700);}
