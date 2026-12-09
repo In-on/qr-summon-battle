@@ -64,7 +64,7 @@ const chip=(k,n,need)=>`<span class="${need!==undefined&&n<need?'ng':''}"><img s
 
 /* ---------- セーブ ---------- */
 const MMAX=99;// 鉱石はそれぞれ99個まで持てる（あふれた分は図鑑の「集めた数」にだけ数える）
-const SLOT={x:{n:8,d:[90,240]},m:{n:3,d:[180,420]}};
+const SLOT={x:{n:8,d:[90,240]},m:{n:3,d:[180,180]}};// 隕石は3分ごとに、こわした分がまとめて降ってくる（collect）
 function sv(){if(!save.tr||typeof save.tr!=='object')save.tr={};const t=save.tr;if(!t.m||typeof t.m!=='object')t.m={};
   MK.forEach(k=>{const v=Math.floor(+t.m[k]||0);t.m[k]=isFinite(v)?Math.max(0,Math.min(MMAX,v)):0;});
   if(!t.got||typeof t.got!=='object')t.got={};MK.forEach(k=>{const v=Math.floor(+t.got[k]||0);t.got[k]=Math.max(isFinite(v)?v:0,t.m[k]);});
@@ -215,7 +215,7 @@ const FURN={
     mk(new THREE.CylinderGeometry(.62,.62,.06,40),F.wood,0,.74,0,g);const top=mk(new THREE.CircleGeometry(.54,40),F.orb,0,.775,0,g,{rx:-PI/2});top.castShadow=false;
     mk(new THREE.TorusGeometry(.6,.02,8,48),F.gold,0,.77,0,g,{rx:PI/2});mk(new THREE.CylinderGeometry(.06,.09,.68,12),F.goldD,0,.38,0,g);
     for(let i=0;i<3;i++){const a=i/3*PI*2;rod([0,.12,0],[Math.cos(a)*.42,.02,Math.sin(a)*.42],.035,F.goldD,g);}return g;}},
-  fire:{n:'溶岩石の暖炉',d:'溶岩石を積み上げた、赤くかがやく暖炉',cost:{agate:6,lava:5,iron:4,obsid:3,sulfur:2},r:.8,b(F){const g=new THREE.Group();
+  fire:{hide:1,n:'溶岩石の暖炉',d:'溶岩石を積み上げた、赤くかがやく暖炉',cost:{agate:6,lava:5,iron:4,obsid:3,sulfur:2},r:.8,b(F){const g=new THREE.Group();
     mk(new THREE.BoxGeometry(1.5,1.2,.55),F.lava,0,.6,-.1,g);mk(new THREE.BoxGeometry(1.7,.12,.7),F.iron,0,1.26,-.08,g);mk(new THREE.BoxGeometry(.9,.6,.1),M({color:0x120808,roughness:1}),0,.42,.18,g);
     const fl=[];for(let i=0;i<4;i++){const f=mk(new THREE.ConeGeometry(.09,.36,8),F.flame,-.24+i*.16,.32,.12,g);f.castShadow=false;fl.push(f);}g.add(glowS('#ff7a2a',1.6,.65,0,.42,.25));
     for(const s of[-1,1])mk(new THREE.OctahedronGeometry(.08,0),F.ruby,s*.62,1.42,-.08,g);
@@ -702,14 +702,14 @@ function hitPoint(p){if(!TR.on||!p.g)return;const x=p.g.position.x,z=p.g.positio
   if(p.hp<=0)collect(p);}
 function collect(p){const t=sv(),d=drops(p.ty),x=p.g.position.x,z=p.g.position.z;burst(x,.6,z,'#ffe9b0',16,2.4,3.2);if(p.ty==='m')dsfx('crumble');const nw=[],full=[];
   for(const k in d){if(!(t.got[k]>0))nw.push(k);if((t.m[k]||0)+d[k]>MMAX)full.push(k);t.m[k]=Math.min(MMAX,(t.m[k]||0)+d[k]);t.got[k]=Math.min(999999,(t.got[k]||0)+d[k]);}
-  const cfg=SLOT[p.ty],old=p.c;dropVis(p);p.c=freeC(p.ty,t.s,old);p.at=now()+rnd(cfg.d[0],cfg.d[1])*1000;persist();
+  const cfg=SLOT[p.ty],old=p.c;dropVis(p);p.c=freeC(p.ty,t.s,old);const wv=p.ty==='m'?t.s.filter(s=>s.ty==='m'&&s!==p&&!s.g&&(s.at||0)>now()).map(s=>s.at):[];p.at=wv.length?Math.min(...wv):now()+rnd(cfg.d[0],cfg.d[1])*1000;persist();
   const best=Math.max(...Object.keys(d).map(k=>MATS[k].r));sfx(best>=3?'win':'buff');let i=0;for(const k in d){setTimeout(()=>msg(`${rb(k)} ${MATS[k].n} ×${d[k]}`,icon(k)),i*260);i++;}full.forEach((k,j)=>setTimeout(()=>msg(`${MATS[k].n}は${MMAX}個までしか持てません`,icon(k)),i*260+j*300));
   nw.forEach((k,j)=>setTimeout(()=>{msg(`新しい鉱石「${MATS[k].n}」を図鑑に登録！`,icon(k));sfx('summon');},900+j*500));matsHUD(d);}
 
 /* ---------- 家具交換所 ---------- */
 function shop(){if(!TR.on)return;sfx('open');thumbs(TR.rd);renderShop();}
 function renderShop(){const t=sv();const own=k=>save.furn.filter(f=>f.k===k).length;
-  const L=FK.map(k=>{const F=FURN[k],C=costOf(F),ok=Object.keys(C).every(m=>t.m[m]>=C[m]),n=own(k);
+  const L=FK.filter(k=>!FURN[k].hide).map(k=>{const F=FURN[k],C=costOf(F),ok=Object.keys(C).every(m=>t.m[m]>=C[m]),n=own(k);
     return `<div class="frI${F.rare?' frRare':''}">${thumbHTML(k)}<div class="tx"><b>${F.rare?'<i class="trR" style="--c:#ff9cf0">レア</i>':''}${F.n}</b>${n?`<small class="frOwn">持っている：${n}</small>`:''}<small>${F.d}</small><div class="frC">${Object.keys(C).length?Object.keys(C).map(m=>chip(m,t.m[m],C[m])).join(''):'<span class="frFree">無料</span>'}</div></div><div class="frB"><button class="gbtn" ${ok?'':'disabled'} onclick="TRS.buy('${k}')">交換</button></div></div>`;}).join('');
   modal(pnl('家具交換所',FREE?'家具はレアな家具もふくめて、すべて無料で交換できます':'集めた素材と、すてきな家具を交換できます',`${FREE?'':`<div class="frMat">${MK.map(k=>`<span class="trChip"><img src="${icon(k)}" alt="">${t.m[k]}</span>`).join('')}</div>`}<div class="frL">${L}</div>`,`<button class="obtn" onclick="closeModal()">とじる</button>`));}
 function buy(k){const t=sv(),F=FURN[k];if(!F)return;const C=costOf(F);if(!Object.keys(C).every(m=>t.m[m]>=C[m])){sfx('miss');msg('素材が足りません');return;}
@@ -826,5 +826,5 @@ function bhome(k){if(!hasBase()||RM.car)return;const B=BASEF[k],h=B.home;
   if(save.furnB)delete save.furnB[k];persist();baseFurnApply();sfx('buff');renderDeco();msg(`${B.n}を元の場所にもどした`);}
 addEventListener('keydown',e=>{if(!RM.car||modalOn())return;const k=e.key.toLowerCase();if(k==='r'){rot();}else if(k==='enter'){drop();}else if(k==='escape'){cancel();}});
 
-window.TRS={open,close,equip,setTool,diaAsk,diaAsk2,diaBuy,buy,shop,ores,deco,showcase,setCase,place,move,store,rot,drop,cancel,roomSync,bmove,bstore,bhome,_:{TR,RM,CAND,FURN,sv,slots,thumbs,THUMB,OBST,TREES}};
+window.TRS={open,close,equip,setTool,diaAsk,diaAsk2,diaBuy,buy,shop,ores,deco,showcase,setCase,place,move,store,rot,drop,cancel,roomSync,bmove,bstore,bhome,_:{TR,RM,CAND,FURN,sv,slots,thumbs,THUMB,OBST,TREES,H:{M,mk,rod,rbox,rockGeo,glowS,FMat,rainbowTex,cv,FS}}};
 })();
