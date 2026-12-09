@@ -220,7 +220,7 @@ const FURN={
     const fl=[];for(let i=0;i<4;i++){const f=mk(new THREE.ConeGeometry(.09,.36,8),F.flame,-.24+i*.16,.32,.12,g);f.castShadow=false;fl.push(f);}g.add(glowS('#ff7a2a',1.6,.65,0,.42,.25));
     for(const s of[-1,1])mk(new THREE.OctahedronGeometry(.08,0),F.ruby,s*.62,1.42,-.08,g);
     g.userData.tick=t=>{fl.forEach((f,i)=>{f.scale.y=.85+Math.sin(t*8+i*2)*.2;f.scale.x=.9+Math.sin(t*11+i)*.1;});};return g;}},
-  spring:{n:'月のしずくの泉',d:'月のしずくから水がわき出る、白い大理石の泉',rare:1,cost:{emer:6,silv:4,celes:3,quartz:4,pearl:1},r:.85,b(F){const g=new THREE.Group();
+  spring:{hide:1,n:'月のしずくの泉',d:'月のしずくから水がわき出る、白い大理石の泉',rare:1,cost:{emer:6,silv:4,celes:3,quartz:4,pearl:1},r:.85,b(F){const g=new THREE.Group();
     const bp=[[.8,0],[.84,.06],[.82,.36],[.86,.4],[.84,.44],[.72,.44],[.7,.2]].map(p=>new THREE.Vector2(p[0],p[1]));mk(new THREE.LatheGeometry(bp,40),F.marble,0,0,0,g);
     const w=mk(new THREE.CircleGeometry(.71,40),F.water,0,.38,0,g,{rx:-PI/2});w.castShadow=false;mk(new THREE.CylinderGeometry(.1,.14,.8,16),F.marble,0,.6,0,g);
     const up=[[.04,0],[.36,.04],[.4,.1],[.3,.14],[.04,.12]].map(p=>new THREE.Vector2(p[0],p[1]));mk(new THREE.LatheGeometry(up,32),F.marble,0,.98,0,g);
@@ -228,19 +228,19 @@ const FURN={
     const gem=mk(new THREE.OctahedronGeometry(.13,1),F.cryB,0,1.34,0,g);gem.scale.y=1.3;g.add(glowS('#9ad8ff',1.4,.6,0,1.34,0));
     const drops=[];for(let i=0;i<8;i++){const d=mk(new THREE.SphereGeometry(.025,8,6),F.water,0,1,0,g);d.castShadow=false;drops.push(d);}
     g.userData.tick=t=>{gem.rotation.y=t*.8;gem.position.y=1.34+Math.sin(t*1.5)*.04;drops.forEach((d,i)=>{const a=i/8*PI*2,u=(t*.7+i*.125)%1;d.position.set(Math.cos(a)*(.3+u*.38),1.08-u*u*.68,Math.sin(a)*(.3+u*.38));});};return g;}},
-  gtree:{n:'虹の宝石樹',d:'虹色の宝石が実る、伝説の木',rare:1,cost:{emer:8,gold:4,goldore:3,crys:1,ruby:1,rain:2},r:.8,b(F){const g=new THREE.Group();
+  gtree:{hide:1,n:'虹の宝石樹',d:'虹色の宝石が実る、伝説の木',rare:1,cost:{emer:8,gold:4,goldore:3,crys:1,ruby:1,rain:2},r:.8,b(F){const g=new THREE.Group();
     mk(new THREE.CylinderGeometry(.5,.56,.14,8),F.gold,0,.07,0,g);mk(rockGeo(.42,1,9),F.rock,0,.22,0,g).scale.set(1,.45,1);
     const br=[];const grow=(a,b,r,d)=>{rod(a,b,r,F.goldD,g);if(d<=0){br.push(b);return;}for(let i=0;i<2;i++){const an=Math.random()*PI*2,L=.38*(d+1)*.45;grow(b,[b[0]+Math.cos(an)*L*.6,b[1]+L,b[2]+Math.sin(an)*L*.6],r*.7,d-1);}};
     grow([0,.2,0],[0,1.0,0],.07,2);const gems=[];br.forEach((p,i)=>{for(let k=0;k<3;k++){const m=mk(new THREE.OctahedronGeometry(.09,0),F.gem[(i*3+k)%6],p[0]+(Math.random()-.5)*.24,p[1]+(Math.random()-.3)*.2,p[2]+(Math.random()-.5)*.24,g);m.scale.y=1.4;gems.push(m);}});
     g.add(glowS('#ffb0f0',2.6,.45,0,1.5,0));g.userData.tick=t=>{gems.forEach((m,i)=>{m.rotation.y=t*.6+i;});};return g;}},
-  stained:{n:'虹のステンドグラス',d:'光をあびると七色にかがやく、ついたて',rare:1,cost:{agate:8,emer:6,lapis:6,quartz:3,pearl:1,rain:1},r:.7,b(F){const g=new THREE.Group();
+  stained:{hide:1,n:'虹のステンドグラス',d:'光をあびると七色にかがやく、ついたて',rare:1,cost:{agate:8,emer:6,lapis:6,quartz:3,pearl:1,rain:1},r:.7,b(F){const g=new THREE.Group();
     const sh=new THREE.Shape();sh.moveTo(-.5,0);sh.lineTo(.5,0);sh.lineTo(.5,1.3);sh.quadraticCurveTo(.5,1.8,0,1.9);sh.quadraticCurveTo(-.5,1.8,-.5,1.3);sh.lineTo(-.5,0);
     const gg=new THREE.ShapeGeometry(sh,16),p=gg.attributes.position,uv=gg.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+.5),p.getY(i)/1.9);const pane=mk(gg,F.rainG,0,.22,0,g);pane.castShadow=false;
     const fr=new THREE.Shape();fr.moveTo(-.58,0);fr.lineTo(.58,0);fr.lineTo(.58,1.32);fr.quadraticCurveTo(.58,1.9,0,2.0);fr.quadraticCurveTo(-.58,1.9,-.58,1.32);fr.lineTo(-.58,0);fr.holes.push(sh);
     mk(new THREE.ExtrudeGeometry(fr,{depth:.08,bevelEnabled:false,curveSegments:16}),F.gold,0,.22,-.04,g);
     for(const s of[-1,1]){mk(new THREE.BoxGeometry(.14,.2,.5),F.goldD,s*.5,.1,0,g);}mk(new THREE.OctahedronGeometry(.08,0),F.cry,0,2.3,0,g).scale.y=1.4;
     g.add(glowS('#ffd0f0',1.8,.35,0,1.2,.1));return g;}},
-  crown:{n:'紅晶石の王冠台',d:'紅晶石をはめた王冠が、台の上でゆっくり回る',rare:1,cost:{agate:6,silv:4,gold:4,goldore:3,ruby:2},r:.5,b(F){const g=new THREE.Group();
+  crown:{hide:1,n:'紅晶石の王冠台',d:'紅晶石をはめた王冠が、台の上でゆっくり回る',rare:1,cost:{agate:6,silv:4,gold:4,goldore:3,ruby:2},r:.5,b(F){const g=new THREE.Group();
     const pts=[[.4,0],[.42,.06],[.28,.14],[.22,.9],[.32,.96],[.34,1.02]].map(p=>new THREE.Vector2(p[0],p[1]));mk(new THREE.LatheGeometry(pts,32),F.marble,0,0,0,g);
     mk(rbox(.5,.08,.5,.03),F.velR,0,1.06,0,g);const cr=new THREE.Group();cr.position.y=1.12;g.add(cr);
     mk(new THREE.CylinderGeometry(.2,.18,.14,24,1,true),F.gold,0,.07,0,cr);for(let i=0;i<8;i++){const a=i/8*PI*2;const sp=mk(new THREE.ConeGeometry(.04,.16,6),F.gold,Math.cos(a)*.19,.2,Math.sin(a)*.19,cr);
