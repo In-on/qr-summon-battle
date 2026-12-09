@@ -3452,7 +3452,7 @@ setInterval(()=>{try{wkBan();}catch(_){}},1000);
 function openDoor(){sfx('open');modal(pnl('どこへ行く？','',`<div class="vsel"><button class="mi" style="position:relative" onclick="closeModal();openStages()"><b>冒険</b><small>ステージを選んでボスに挑む</small>${wkLeft()?`<span class="wkSide">${wkX('calc(6*var(--vh))')}</span>`:''}</button><button class="mi" onclick="closeModal();openTreasure()"><b>宝探し</b><small>素材を集めて、家具と交換しよう</small></button><button class="mi" onclick="closeModal();openVersus()"><b>対戦</b><small>ひとりで／ランクバトル／フレンド</small></button></div>`,`<button class="obtn" onclick="closeModal()">とじる</button>`));}
 /* ---- 宝探し・もようがえ（treasure.js は必要なときだけ読み込む） ---- */
 let TRS_L=null;
-function trLoad(cb){if(window.TRS)return cb(window.TRS);if(!TRS_L)TRS_L=new Promise((ok,ng)=>{const ld=(u,f)=>{const s=document.createElement('script');s.src=u;s.onload=f;s.onerror=ng;document.head.appendChild(s);};ld('ores.js?v=11.82',()=>ld('treasure.js?v=11.82',()=>window.TRS?ok(window.TRS):ng()));});TRS_L.then(cb,()=>{TRS_L=null;toast('読み込みに失敗しました。通信を確認してね');});}
+function trLoad(cb){if(window.TRS)return cb(window.TRS);if(!TRS_L)TRS_L=new Promise((ok,ng)=>{const ld=(u,f)=>{const s=document.createElement('script');s.src=u;s.onload=f;s.onerror=ng;document.head.appendChild(s);};ld('ores.js?v=11.83',()=>ld('treasure.js?v=11.83',()=>window.TRS?ok(window.TRS):ng()));});TRS_L.then(cb,()=>{TRS_L=null;toast('読み込みに失敗しました。通信を確認してね');});}
 function openTreasure(){closeMenu();trLoad(T=>T.open());}
 function openDeco(){closeMenu();trLoad(T=>T.deco());}
 /* ---- ステージ選択 ---- */
@@ -5376,7 +5376,7 @@ setTimeout(()=>{try{giftFetch();}catch(e){}},6000);
 setTimeout(()=>{try{if(save.rkPend)rkLoseNow('前回のランクバトルは途中で終了したため負けになりました');}catch(e){}},3000);
 function quitBattle(force){{const o=document.getElementById('npOv');if(o)o.remove();}if(B&&B.rank&&save.rkPend&&!(force&&B.busy))rkLoseNow('ランクバトルから退出したため負けになりました');if(!force&&B&&B.busy)return;if(B&&B.net)netClose();try{if(B&&B.hand&&BT)BT.sc.remove(B.hand.o);if(BT&&BT.AG){BT.AG.position.y=0;BT.AG.rotation.x=BT.AG.rotation.z=0;}}catch(e){}B=null;closeMenu&&closeMenu();bgmPlay('room');$('#battle').classList.remove('on');$('#dmgs').innerHTML='';R.paused=false;setTimeout(fuseUnlockChk,1400);}
 </script>
-<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;font:600 10px sans-serif;color:rgba(255,255,255,.35);pointer-events:none">v11.82</div>
+<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;font:600 10px sans-serif;color:rgba(255,255,255,.35);pointer-events:none">v11.83</div>
 <div id="avJoy"><i></i></div><button id="actBtn" onclick="actGo()"><b>座る</b></button><button id="doorBtn" onclick="openDoor()"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e2a8" stroke-width="1.6"><path d="M6 21V8a6 6 0 0 1 12 0v13M4 21h16"/><circle cx="15" cy="13.5" r=".9" fill="#f6e2a8"/></svg>ドアを開ける</button>
 </body>
 </html>

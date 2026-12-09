@@ -24,7 +24,7 @@
 
 - 公開ページ（Web版）：https://in-on.github.io/qr-summon-battle/ （**main ブランチ = そのまま公開**）
 - リポジトリ：https://github.com/In-on/qr-summon-battle （オーナーの GitHub 名 `in-on`）
-- 今のバージョン：**v11.82**（画面右下の `#verTag`）
+- 今のバージョン：**v11.83**（画面右下の `#verTag`）
 - iOS アプリ：App Store で公開中（アプリ名「QR召喚バトル」、Bundle ID `com.qrsummon.battle`）。
   - Codemagic で**手動ビルド**（`codemagic.yaml`、Xcode 27.0、TestFlight に上がる）。
   - ビルド時に `ios/scripts/prepare.sh` がリポジトリ直下の `index.html` と **`*.js` 全部** と `lib/` をアプリに入れる。
@@ -125,7 +125,8 @@
 - 鉱石はそれぞれ **99個まで**（`MMAX`）。あふれた分は持てないが、図鑑の「集めた数」には数える。
 - 部屋に置けるのは最大 `FMAX=10` 個。
 - `hide:1` の家具は交換所に出さない（持っている人はそのまま使える）。v11.82〜 溶岩石の暖炉は `hide:1`。
-- **虹レアの豪華な家具の候補**（v11.82 時点で見本だけ）：`tools/rare_cand/cand.js`（ゲームを開いたページで読み込むと `window.CAND_F`。`TRS._.H` の道具を使う）。画像は `tools/rare_cand/*.png`・`candidates.jpg`（git には入れていない）。決まったら `FURN` に移す。当たり判定は `FURN_CIR` に足している。
+- **虹レアの豪華な家具**（v11.83〜、`lux:1`）：プリズムの大燭樹・星海の天蓋ベッド（座れる）・天空のオーレリー・虹竜の玉座（座れる）・オーロラの大噴水・七色のパイプオルガン。treasure.js の `Object.assign(FURN,(function(){…})())`。見本の元は `tools/rare_cand/cand.js`、画像は `tools/rare_cand/candidates.jpg`（git には入れていない）。
+- `bakeF()`（v11.83〜）：家具を作った後、**動かない部品を素材ごとに1つにまとめる**（描く回数を減らす）。動く部品は `tick` を2回動かして動いた物を見つけて残す。tick で動かす物は、必ず tick の中で位置・回転・大きさを変えること（外から動かすと、まとめられて動かなくなる）。
 - 部屋に置くときは交換所の見本の **2倍の大きさ**（`FS=2`、`roomF()`。当たり判定は `FR(k)=r×FS`）。
 - **最初からある家具**（本棚・ソファ・ミニテーブル・フロアランプ・観葉植物・ラグ）も、もようがえで「動かす・しまう・元の場所」ができる。
   - `index.html` の `BASEF`（大きさ w×dp・元の場所 home）、`baseFurnApply()` で場所と当たり判定を作り直す。
